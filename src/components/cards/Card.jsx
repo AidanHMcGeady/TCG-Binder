@@ -3,7 +3,7 @@ import artStyles from "./CardArt.module.css";
 import styles from "./Card.module.css";
 import VariantArtwork from "./VariantArtwork";
 
-export default function Card({ card, onSelect }) {
+export default function Card({ card, onSelect, showDetails = true }) {
 	const rarityModifier =
 		styles[`rarity-${card.rarity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`];
 
@@ -21,7 +21,6 @@ export default function Card({ card, onSelect }) {
 					/>
 				) : (
 					<>
-						<span className={artStyles.frame} />
 						<span className={artStyles.symbol} aria-hidden="true">
 							{card.symbol}
 						</span>
@@ -35,27 +34,31 @@ export default function Card({ card, onSelect }) {
 					<button className={styles.cardName} onClick={() => onSelect(card)}>
 						{card.name}
 					</button>
-					<p>
-						{card.set}
-						{card.variant?.label ? ` · ${card.variant.label}` : ""}
-					</p>
+					{showDetails && (
+						<p>
+							{card.set}
+							{card.variant?.label ? ` · ${card.variant.label}` : ""}
+						</p>
+					)}
 				</div>
 			</div>
-			<div className={styles.cardFooter}>
-				<span className={`${styles.rarity} ${rarityModifier || ""}`}>
-					<i />
-					{card.rarity}
-				</span>
-				<span className={styles.cardPrice}>
-					{card.price == null
-						? "—"
-						: new Intl.NumberFormat(undefined, {
-								style: "currency",
-								currency: card.priceCurrency || "USD",
-								maximumFractionDigits: 2,
-							}).format(Number(card.price))}
-				</span>
-			</div>
+			{showDetails && (
+				<div className={styles.cardFooter}>
+					<span className={`${styles.rarity} ${rarityModifier || ""}`}>
+						<i />
+						{card.rarity}
+					</span>
+					<span className={styles.cardPrice}>
+						{card.price == null
+							? "—"
+							: new Intl.NumberFormat(undefined, {
+									style: "currency",
+									currency: card.priceCurrency || "USD",
+									maximumFractionDigits: 2,
+								}).format(Number(card.price))}
+					</span>
+				</div>
+			)}
 		</article>
 	);
 }

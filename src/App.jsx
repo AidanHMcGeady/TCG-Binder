@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from "react";
 import Components from "./components";
 import { starterCards } from "./data/starterCards";
+import { sortCards } from "./components/cards/cardGridUtils";
 import styles from "./App.module.css";
 
 const {
@@ -26,6 +27,11 @@ export default function App() {
 	const [activeBinderId, setActiveBinderId] = useState("main");
 	const [page, setPage] = useState("collection");
 	const [activeFilter, setActiveFilter] = useState("All cards");
+	const [collectionRarity, setCollectionRarity] = useState("all");
+	const [collectionSet, setCollectionSet] = useState("all");
+	const [collectionVariant, setCollectionVariant] = useState("all");
+	const [collectionSort, setCollectionSort] = useState("name-asc");
+	const [gridColumns, setGridColumns] = useState("auto");
 	const [search, setSearch] = useState("");
 	const [searchTarget, setSearchTarget] = useState(null);
 	const [selectedCard, setSelectedCard] = useState(null);
@@ -43,20 +49,39 @@ export default function App() {
 	);
 
 	const visibleCards = useMemo(
-		() =>
-			cards.filter((card) => {
+		() => {
+			const filtered = cards.filter((card) => {
 				const matchesFilter =
 					activeFilter === "All cards" || card.kind === activeFilter;
 				const query = search.trim().toLowerCase();
+				const matchesRarity =
+					collectionRarity === "all" || card.rarity === collectionRarity;
+				const matchesSet = collectionSet === "all" || card.set === collectionSet;
+				const matchesVariant =
+					collectionVariant === "all" ||
+					(card.variant?.label || "Standard") === collectionVariant;
 				return (
 					matchesFilter &&
+					matchesRarity &&
+					matchesSet &&
+					matchesVariant &&
 					(!query ||
 						`${card.name} ${card.set} ${card.kind}`
 							.toLowerCase()
 							.includes(query))
 				);
-			}),
-		[cards, activeFilter, search],
+			});
+			return sortCards(filtered, collectionSort);
+		},
+		[
+			cards,
+			activeFilter,
+			collectionRarity,
+			collectionSet,
+			collectionVariant,
+			collectionSort,
+			search,
+		],
 	);
 	const activeBinder = binders.find((binder) => binder.id === activeBinderId);
 	const binderCards = useMemo(() => {
@@ -169,19 +194,31 @@ export default function App() {
 				{page === "collection" && (
 					<CollectionPage
 						cards={cards}
+						columns={gridColumns}
+						onColumnsChange={setGridColumns}
 						filters={filters}
 						activeFilter={activeFilter}
 						onFilterChange={setActiveFilter}
 						search={search}
 						onSearchChange={setSearch}
 						visibleCards={visibleCards}
+						sortBy={collectionSort}
+						onSortChange={setCollectionSort}
+						rarityFilter={collectionRarity}
+						onRarityFilterChange={setCollectionRarity}
+						setFilter={collectionSet}
+						onSetFilterChange={setCollectionSet}
+						variantFilter={collectionVariant}
+						onVariantFilterChange={setCollectionVariant}
+						onResetFilters={() => {
+							setActiveFilter("All cards");
+							setCollectionRarity("all");
+							setCollectionSet("all");
+							setCollectionVariant("all");
+							setSearch("");
+						}}
 						onAddCard={() => setSearchTarget("collection")}
 						onSelectCard={setSelectedCard}
-						onSort={() =>
-							setCards((current) =>
-								[...current].sort((a, b) => a.name.localeCompare(b.name)),
-							)
-						}
 					/>
 				)}
 				{page === "binder" && (
@@ -202,6 +239,8 @@ export default function App() {
 				{page === "watchlist" && (
 					<WatchlistPage
 						cards={watchlist}
+						columns={gridColumns}
+						onColumnsChange={setGridColumns}
 						onAddCard={() => setSearchTarget("watchlist")}
 						onRemoveCard={(id) =>
 							setWatchlist((current) =>
@@ -215,6 +254,8 @@ export default function App() {
 					<ExplorePage
 						collectionCards={cards}
 						watchlistCards={watchlist}
+						columns={gridColumns}
+						onColumnsChange={setGridColumns}
 						onAddCards={addCards}
 						onSelectCard={setSelectedCard}
 					/>

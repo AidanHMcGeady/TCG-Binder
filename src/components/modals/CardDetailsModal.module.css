@@ -444,6 +444,13 @@
 	padding: 9px 0;
 }
 
+.variantThumbnail {
+	border-radius: 3px;
+	flex: 0 0 34px;
+	height: 48px;
+	width: 34px;
+}
+
 .variantRow:first-of-type {
 	margin-top: 9px;
 }

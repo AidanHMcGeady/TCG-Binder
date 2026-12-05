@@ -290,55 +290,55 @@
 .cardGrid {
 	display: grid;
 	gap: 10px;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 	margin-top: 14px;
 }
 
 .cardOption {
-	align-items: center;
-	background: #fff;
-	border: 1px solid #e8e9e3;
-	border-radius: 5px;
+	align-items: stretch;
+	background: transparent;
+	border: 0;
 	cursor: pointer;
 	display: flex;
-	gap: 10px;
-	min-height: 82px;
+	flex-direction: column;
+	gap: 8px;
 	min-width: 0;
-	padding: 8px;
 	position: relative;
-	transition:
-		border-color 120ms ease,
-		background 120ms ease;
 }
 
-.cardOption:hover {
-	border-color: #bdc9b8;
+.cardOption:hover .cardVisual {
+	box-shadow: 0 5px 16px rgba(48, 62, 49, 0.16);
 }
 
-.cardSelected {
-	background: #f5f8f2;
-	border-color: #91a889;
+.cardSelected .cardVisual {
+	outline: 2px solid #91a889;
+	outline-offset: 2px;
 }
 
 .cardAdded {
-	background: #f8f8f5;
 	cursor: default;
 	opacity: 0.68;
 }
 
 .cardOption input {
-	align-self: flex-start;
-	flex: 0 0 auto;
-	margin-top: 3px;
+	background: #fff;
+	border-radius: 3px;
+	height: 18px;
+	left: 8px;
+	position: absolute;
+	top: 8px;
+	width: 18px;
+	z-index: 2;
 }
 
 .cardVisual {
-	background: #f2f2ed;
-	border-radius: 3px;
-	flex: 0 0 46px;
-	height: 64px;
+	aspect-ratio: 0.716;
+	background: transparent;
+	border-radius: 5px;
+	flex: 0 0 auto;
 	overflow: hidden;
 	position: relative;
+	width: 100%;
 }
 
 .cardImagePlaceholder {
@@ -359,7 +359,7 @@
 
 .cardInfo strong {
 	color: #455146;
-	font-size: 9px;
+	font-size: 12px;
 	font-weight: 600;
 	line-height: 1.4;
 	overflow: hidden;
@@ -369,20 +369,20 @@
 
 .cardInfo > span {
 	color: #9a9e95;
-	font-size: 8px;
+	font-size: 10px;
 	margin-top: 3px;
 }
 
 .cardInfo .cardVariantLabel {
 	color: #718b6d;
-	font-size: 7px;
+	font-size: 9px;
 	font-weight: 700;
 	letter-spacing: 0.5px;
 }
 
 .cardInfo .addedLabel {
 	color: #718b6d;
-	font-size: 7px;
+	font-size: 9px;
 	font-weight: 700;
 	letter-spacing: 0.5px;
 	text-transform: uppercase;
@@ -469,6 +469,17 @@
 .emptyState p {
 	font-size: 10px;
 	margin: 0;
+}
+
+.emptyState button {
+	background: #fff;
+	border: 1px solid #e5e7e0;
+	border-radius: 4px;
+	color: #667263;
+	cursor: pointer;
+	font: inherit;
+	margin-top: 12px;
+	padding: 7px 10px;
 }
 
 @media (max-width: 1000px) {

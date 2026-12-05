@@ -7,6 +7,13 @@ import {
 	getTCGdexVariantOptions,
 } from "../../services/tcgdex";
 import { tcgdexLanguages } from "../../data/tcgdexLanguages";
+import CardGridControls from "../cards/CardGridControls";
+import {
+	exploreSortOptions,
+	getUniqueCardValues,
+	getVariantPrintType,
+	sortCards,
+} from "../cards/cardGridUtils";
 import VariantArtwork from "../cards/VariantArtwork";
 import styles from "./ExplorePage.module.css";
 import ui from "../../styles/ui.module.css";
@@ -22,6 +29,8 @@ const getVariantEntryId = (cardId, variant) => `${cardId}::${variant.key}`;
 export default function ExplorePage({
 	collectionCards,
 	watchlistCards,
+	columns,
+	onColumnsChange,
 	onAddCards,
 }) {
 	const [game, setGame] = useState("tcg");
@@ -32,6 +41,10 @@ export default function ExplorePage({
 	const [setCards, setSetCards] = useState([]);
 	const [cardsStatus, setCardsStatus] = useState("idle");
 	const [query, setQuery] = useState("");
+	const [categoryFilter, setCategoryFilter] = useState("all");
+	const [rarityFilter, setRarityFilter] = useState("all");
+	const [variantFilter, setVariantFilter] = useState("all");
+	const [sortBy, setSortBy] = useState("name-asc");
 	const [destination, setDestination] = useState("collection");
 	const [variantData, setVariantData] = useState({});
 	const [selectedVariantIds, setSelectedVariantIds] = useState([]);
@@ -93,6 +106,9 @@ export default function ExplorePage({
 		setSetCards([]);
 		setVariantData({});
 		setSelectedVariantIds([]);
+		setCategoryFilter("all");
+		setRarityFilter("all");
+		setVariantFilter("all");
 		setPage(0);
 		setError("");
 		setSuccess("");
@@ -129,31 +145,99 @@ export default function ExplorePage({
 	);
 	const filteredCards = useMemo(() => {
 		const normalizedQuery = query.trim().toLowerCase();
-		return setCards.filter(
-			(card) =>
-				!normalizedQuery ||
-				`${card.name} ${card.localId}`.toLowerCase().includes(normalizedQuery),
+		const filtered = setCards.filter(
+			(card) => {
+				const matchesCategory =
+					categoryFilter === "all" || card.category === categoryFilter;
+				const matchesRarity =
+					rarityFilter === "all" || card.rarity === rarityFilter;
+				const matchesQuery =
+					!normalizedQuery ||
+					`${card.name} ${card.localId}`
+						.toLowerCase()
+						.includes(normalizedQuery);
+				return matchesCategory && matchesRarity && matchesQuery;
+			},
 		);
-	}, [setCards, query]);
+		return sortCards(filtered, sortBy);
+	}, [setCards, query, categoryFilter, rarityFilter, sortBy]);
 	const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
 	const visibleCards = useMemo(
 		() => filteredCards.slice(page * pageSize, (page + 1) * pageSize),
 		[filteredCards, page],
 	);
 	const selectedSet = sets.find((set) => set.id === selectedSetId);
+	const gridFilters = [
+		{
+			id: "category",
+			label: "Type",
+			value: categoryFilter,
+			onChange: (value) => {
+				setCategoryFilter(value);
+				setPage(0);
+			},
+			options: [
+				{ value: "all", label: "All types" },
+				...getUniqueCardValues(setCards, (card) => card.category).map(
+					(value) => ({
+						value,
+						label: value === "Pokemon" ? "Pokémon" : value,
+					}),
+				),
+			],
+		},
+		{
+			id: "rarity",
+			label: "Rarity",
+			value: rarityFilter,
+			onChange: (value) => {
+				setRarityFilter(value);
+				setPage(0);
+			},
+			options: [
+				{ value: "all", label: "All rarities" },
+				...getUniqueCardValues(setCards, (card) => card.rarity).map(
+					(value) => ({ value, label: value }),
+				),
+			],
+		},
+		{
+			id: "variant",
+			label: "Print",
+			value: variantFilter,
+			onChange: setVariantFilter,
+			options: [
+				{ value: "all", label: "All prints" },
+				{ value: "normal", label: "Normal" },
+				{ value: "holo", label: "Holo" },
+				{ value: "reverse", label: "Reverse holo" },
+				{ value: "other", label: "Other" },
+			],
+		},
+	];
+	const gridStyle =
+		columns === "auto"
+			? undefined
+			: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
 	const visibleVariantEntries = useMemo(
 		() =>
 			visibleCards.flatMap((card) => {
 				const cardVariants = variantData[card.id];
 				if (cardVariants?.status !== "ready") return [];
-				return cardVariants.variants.map((variant) => ({
-					card,
-					details: cardVariants.details,
-					variant,
-					entryId: getVariantEntryId(card.id, variant),
-				}));
+				return cardVariants.variants
+					.filter(
+						(variant) =>
+							variantFilter === "all" ||
+							getVariantPrintType(variant) === variantFilter,
+					)
+					.map((variant) => ({
+						card,
+						details: cardVariants.details,
+						variant,
+						entryId: getVariantEntryId(card.id, variant),
+					}));
 			}),
-		[visibleCards, variantData],
+		[visibleCards, variantData, variantFilter],
 	);
 	const selectableVisibleVariants = visibleVariantEntries.filter(
 		(entry) => !existingIds.has(entry.entryId),
@@ -161,6 +245,9 @@ export default function ExplorePage({
 	const allVisibleVariantsReady =
 		visibleCards.length > 0 &&
 		visibleCards.every((card) => variantData[card.id]?.status === "ready");
+	const hasPendingVariantRows = visibleCards.some(
+		(card) => variantData[card.id]?.status !== "ready",
+	);
 	const allVisibleSelected =
 		selectableVisibleVariants.length > 0 &&
 		selectableVisibleVariants.every((entry) =>
@@ -305,6 +392,14 @@ export default function ExplorePage({
 		}
 	};
 
+	const resetGridFilters = () => {
+		setQuery("");
+		setCategoryFilter("all");
+		setRarityFilter("all");
+		setVariantFilter("all");
+		setPage(0);
+	};
+
 	return (
 		<section className={styles.page}>
 			<div className={styles.header}>
@@ -426,6 +521,14 @@ export default function ExplorePage({
 					/>
 				</label>
 			</div>
+			<CardGridControls
+				columns={columns}
+				onColumnsChange={onColumnsChange}
+				sortBy={sortBy}
+				onSortChange={setSortBy}
+				sortChoices={exploreSortOptions}
+				filters={gridFilters}
+			/>
 
 			<div className={styles.bulkActions}>
 				<label className={styles.selectVisible}>
@@ -465,78 +568,97 @@ export default function ExplorePage({
 			{success && <p className={styles.success} role="status">{success}</p>}
 			{cardsStatus === "ready" && visibleCards.length > 0 && (
 				<>
-					<div className={styles.cardGrid}>
-						{visibleCards.flatMap((card) => {
-							const cardVariants = variantData[card.id];
-							if (cardVariants?.status === "error") {
-								return [
-									<div className={styles.variantLoadingCard} key={card.id}>
-										<strong>{card.name}</strong>
-										<span>{cardVariants.message}</span>
-										<button
-											type="button"
-											onClick={() => loadCardVariants(card)}>
-											Retry
-										</button>
-									</div>,
-								];
-							}
-							if (cardVariants?.status !== "ready") {
-								return [
-									<div className={styles.variantLoadingCard} key={card.id}>
-										<strong>{card.name}</strong>
-										<span>Loading print variants…</span>
-									</div>,
-								];
-							}
-
-							return cardVariants.variants.map((variant) => {
-								const entryId = getVariantEntryId(card.id, variant);
-								const alreadyAdded = existingIds.has(entryId);
-								const selected = selectedVariantIds.includes(entryId);
-								const image = card.image || cardVariants.details.image;
-								return (
-									<label
-										className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
-										key={entryId}>
-										<input
-											type="checkbox"
-											checked={selected}
-											disabled={alreadyAdded || isAdding}
-											onChange={() => {
-												setSelectedVariantIds((current) =>
-													selected
-														? current.filter((id) => id !== entryId)
-														: [...current, entryId],
-												);
-												setSuccess("");
-												setAddError("");
-											}}
-											aria-label={`Select ${card.name}, ${variant.label}`}
-										/>
-										<VariantArtwork
-											src={image}
-											variant={variant}
-											className={styles.cardVisual}
-											placeholder={
-												<span className={styles.cardImagePlaceholder}>✧</span>
-											}
-										/>
-										<span className={styles.cardInfo}>
+					{visibleVariantEntries.length > 0 || hasPendingVariantRows ? (
+						<div className={styles.cardGrid} style={gridStyle}>
+							{visibleCards.flatMap((card) => {
+								const cardVariants = variantData[card.id];
+								if (cardVariants?.status === "error") {
+									return [
+										<div className={styles.variantLoadingCard} key={card.id}>
 											<strong>{card.name}</strong>
-											<span>#{card.localId}</span>
-											<span className={styles.cardVariantLabel}>
-												{variant.label}
-											</span>
-											{alreadyAdded && (
-												<span className={styles.addedLabel}>Added</span>
-											)}
-										</span>
-									</label>
-								);
-							});
-						})}
-					</div>
+											<span>{cardVariants.message}</span>
+											<button
+												type="button"
+												onClick={() => loadCardVariants(card)}>
+												Retry
+											</button>
+										</div>,
+									];
+								}
+								if (cardVariants?.status !== "ready") {
+									return [
+										<div className={styles.variantLoadingCard} key={card.id}>
+											<strong>{card.name}</strong>
+											<span>Loading print variants…</span>
+										</div>,
+									];
+								}
+
+								return cardVariants.variants
+									.filter(
+										(variant) =>
+											variantFilter === "all" ||
+											getVariantPrintType(variant) === variantFilter,
+									)
+									.map((variant) => {
+										const entryId = getVariantEntryId(card.id, variant);
+										const alreadyAdded = existingIds.has(entryId);
+										const selected = selectedVariantIds.includes(entryId);
+										const image = card.image || cardVariants.details.image;
+										return (
+											<label
+												className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
+												key={entryId}>
+												<input
+													type="checkbox"
+													checked={selected}
+													disabled={alreadyAdded || isAdding}
+													onChange={() => {
+														setSelectedVariantIds((current) =>
+															selected
+																? current.filter((id) => id !== entryId)
+																: [...current, entryId],
+														);
+														setSuccess("");
+														setAddError("");
+													}}
+													aria-label={`Select ${card.name}, ${variant.label}`}
+												/>
+												<VariantArtwork
+													src={image}
+													variant={variant}
+													className={styles.cardVisual}
+													placeholder={
+														<span className={styles.cardImagePlaceholder}>
+															✧
+														</span>
+													}
+												/>
+												<span className={styles.cardInfo}>
+													<strong>{card.name}</strong>
+													<span>#{card.localId}</span>
+													<span className={styles.cardVariantLabel}>
+														{variant.label}
+													</span>
+													{alreadyAdded && (
+														<span className={styles.addedLabel}>Added</span>
+													)}
+												</span>
+											</label>
+										);
+									});
+							})}
+						</div>
+					) : (
+						<div className={styles.emptyState}>
+							<span>⌕</span>
+							<h2>No print versions on this page match this filter.</h2>
+							<p>Choose another print type to see more versions.</p>
+							<button onClick={() => setVariantFilter("all")}>
+								Show all prints
+							</button>
+						</div>
+					)}
 					{pageCount > 1 && (
 						<div className={styles.pagination}>
 							<button
@@ -561,8 +683,9 @@ export default function ExplorePage({
 			{cardsStatus === "ready" && visibleCards.length === 0 && (
 				<div className={styles.emptyState}>
 					<span>⌕</span>
-					<h2>No cards match this search.</h2>
-					<p>Try a different name or choose another set.</p>
+					<h2>No cards match these filters.</h2>
+					<p>Adjust your search or clear the selected filters.</p>
+					<button onClick={resetGridFilters}>Clear filters</button>
 				</div>
 			)}
 		</section>

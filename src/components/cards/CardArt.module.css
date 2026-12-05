@@ -1,5 +1,5 @@
 .tile {
-	aspect-ratio: 0.77;
+	aspect-ratio: 0.716;
 	background: #e3ebe0;
 	border: 0;
 	border-radius: 6px;
@@ -20,7 +20,7 @@
 
 .hasImage {
 	align-items: center;
-	background: #eeefe9;
+	background: transparent;
 	display: flex;
 	justify-content: center;
 }
@@ -38,13 +38,6 @@
 
 .detail.hasImage {
 	aspect-ratio: 0.77;
-}
-
-.frame {
-	border: 1px solid rgba(255, 255, 255, 0.55);
-	border-radius: 4px;
-	inset: 7px;
-	position: absolute;
 }
 
 .symbol {

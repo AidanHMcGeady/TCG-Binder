@@ -6,7 +6,7 @@
 	align-items: flex-start;
 	display: flex;
 	justify-content: space-between;
-	margin-top: 10px;
+	margin-top: 8px;
 }
 
 .cardName {
@@ -14,7 +14,7 @@
 	border: 0;
 	color: #3e473e;
 	font-family: "Playfair Display", Georgia, serif;
-	font-size: 12px;
+	font-size: 14px;
 	font-weight: 600;
 	letter-spacing: -0.1px;
 	overflow: hidden;
@@ -80,6 +80,6 @@
 
 @media (max-width: 760px) {
 	.cardName {
-		font-size: 11px;
+		font-size: 13px;
 	}
 }

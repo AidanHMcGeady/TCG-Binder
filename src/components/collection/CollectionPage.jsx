@@ -1,20 +1,77 @@
 import React from "react";
 import Card from "../cards/Card";
+import CardGridControls from "../cards/CardGridControls";
+import { getUniqueCardValues } from "../cards/cardGridUtils";
 import styles from "./CollectionPage.module.css";
 import ui from "../../styles/ui.module.css";
 
 export default function CollectionPage({
 	cards,
+	columns,
+	onColumnsChange,
 	filters,
 	activeFilter,
 	onFilterChange,
 	search,
 	onSearchChange,
 	visibleCards,
+	sortBy,
+	onSortChange,
+	rarityFilter,
+	onRarityFilterChange,
+	setFilter,
+	onSetFilterChange,
+	variantFilter,
+	onVariantFilterChange,
+	onResetFilters,
 	onAddCard,
 	onSelectCard,
-	onSort,
 }) {
+	const gridStyle =
+		columns === "auto"
+			? undefined
+			: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
+	const controlsFilters = [
+		{
+			id: "rarity",
+			label: "Rarity",
+			value: rarityFilter,
+			onChange: onRarityFilterChange,
+			options: [
+				{ value: "all", label: "All rarities" },
+				...getUniqueCardValues(cards, (card) => card.rarity).map((value) => ({
+					value,
+					label: value,
+				})),
+			],
+		},
+		{
+			id: "set",
+			label: "Set",
+			value: setFilter,
+			onChange: onSetFilterChange,
+			options: [
+				{ value: "all", label: "All sets" },
+				...getUniqueCardValues(cards, (card) => card.set).map((value) => ({
+					value,
+					label: value,
+				})),
+			],
+		},
+		{
+			id: "variant",
+			label: "Print",
+			value: variantFilter,
+			onChange: onVariantFilterChange,
+			options: [
+				{ value: "all", label: "All prints" },
+				...getUniqueCardValues(
+					cards,
+					(card) => card.variant?.label || "Standard",
+				).map((value) => ({ value, label: value })),
+			],
+		},
+	];
 	const collectionValues = cards.reduce((totals, card) => {
 		if (card.price == null) return totals;
 		const currency = card.priceCurrency || "USD";
@@ -106,18 +163,23 @@ export default function CollectionPage({
 						{filter}
 					</button>
 				))}
-				<button className={styles.sortButton} onClick={onSort}>
-					↕ <span>Sort by name</span>
-				</button>
 			</div>
+			<CardGridControls
+				columns={columns}
+				onColumnsChange={onColumnsChange}
+				sortBy={sortBy}
+				onSortChange={onSortChange}
+				filters={controlsFilters}
+			/>
 
 			{visibleCards.length > 0 ? (
-				<div className={styles.cardGrid}>
+				<div className={styles.cardGrid} style={gridStyle}>
 					{visibleCards.map((card) => (
 						<Card
 							key={card.id}
 							card={card}
 							onSelect={onSelectCard}
+							showDetails={false}
 						/>
 					))}
 				</div>
@@ -127,10 +189,7 @@ export default function CollectionPage({
 					<h3>No cards found</h3>
 					<p>Try another search or choose a different filter.</p>
 					<button
-						onClick={() => {
-							onSearchChange("");
-							onFilterChange("All cards");
-						}}>
+						onClick={onResetFilters}>
 						Show all cards
 					</button>
 				</div>
