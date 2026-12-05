@@ -1,13 +1,64 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Card from "../cards/Card";
+import { binderSortOptions, sortBinderItems } from "../cards/cardGridUtils";
+import CreateBinderModal from "./CreateBinderModal";
+import { matchesBinderTarget } from "../../services/binderTargets";
 import styles from "./BinderPage.module.css";
 import ui from "../../styles/ui.module.css";
 
 const cardsPerPage = 9;
 
+function GoalPocket({ target, onSelectCard }) {
+	const [imageFailed, setImageFailed] = useState(false);
+	const description =
+		target.type === "pokemon"
+			? "Any Pokémon card"
+			: [
+					target.variantLabel,
+					target.isCameo ? `Cameo of ${target.cameoPokemon}` : "",
+					target.isPrizeEvent ? "Promo / event" : "",
+					target.setName,
+					target.number ? `#${target.number}` : "",
+				]
+					.filter(Boolean)
+					.join(" · ");
+
+	return (
+		<button
+			type="button"
+			className={styles.goalPocket}
+			onClick={() => onSelectCard(target.candidateCard)}
+			disabled={!target.candidateCard}
+			aria-label={`${target.name}${
+				target.variantLabel ? `, ${target.variantLabel}` : ""
+			}, not collected. Open card details`}>
+			<div className={styles.goalArtwork} aria-hidden="true">
+				{target.image && !imageFailed ? (
+					<img
+						src={target.image}
+						alt=""
+						loading="lazy"
+						onError={() => setImageFailed(true)}
+					/>
+				) : (
+					<span>✧</span>
+				)}
+				<small>WANTED</small>
+			</div>
+			<div className={styles.goalInfo}>
+				<strong>{target.name}</strong>
+				<span>{description}</span>
+			</div>
+			<span className={styles.goalStatus}>Not collected</span>
+		</button>
+	);
+}
+
 export default function BinderPage({
 	cards,
+	collectionCards,
 	binders,
+	activeBinder,
 	activeBinderId,
 	onBinderChange,
 	onCreateBinder,
@@ -15,22 +66,59 @@ export default function BinderPage({
 	onSelectCard,
 }) {
 	const [page, setPage] = useState(0);
-	const [isCreatingBinder, setIsCreatingBinder] = useState(false);
-	const [binderName, setBinderName] = useState("");
-	const pageCount = Math.max(1, Math.ceil(cards.length / cardsPerPage));
-	const pageCards = cards.slice(page * cardsPerPage, (page + 1) * cardsPerPage);
+	const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+	const [sortBy, setSortBy] = useState("number-rarity-set");
+	const isAutomatic = activeBinder?.mode === "automatic";
+	const goalItems = useMemo(
+		() =>
+			isAutomatic
+				? activeBinder.targets.map((target) => ({
+						key: target.id,
+						type: "goal",
+						target,
+						card: collectionCards.find((candidate) =>
+							matchesBinderTarget(candidate, target),
+						),
+					}))
+				: [],
+		[activeBinder, collectionCards, isAutomatic],
+	);
+	const goalCardIds = new Set(
+		goalItems.filter((item) => item.card).map((item) => item.card.id),
+	);
+	const additionalCards = isAutomatic
+		? cards.filter((card) => !goalCardIds.has(card.id))
+		: cards;
+	const binderItems = isAutomatic
+		? [
+				...goalItems,
+				...additionalCards.map((card) => ({
+					key: card.id,
+					type: "card",
+					card,
+				})),
+			]
+		: cards.map((card) => ({ key: card.id, type: "card", card }));
+	const collectedGoalCount = goalItems.filter((item) => item.card).length;
+	const sortedBinderItems = sortBinderItems(binderItems, sortBy);
+	const pageCount = Math.max(
+		1,
+		Math.ceil(sortedBinderItems.length / cardsPerPage),
+	);
+	const pageItems = sortedBinderItems.slice(
+		page * cardsPerPage,
+		(page + 1) * cardsPerPage,
+	);
 
 	useEffect(() => {
 		if (page >= pageCount) setPage(pageCount - 1);
 	}, [page, pageCount]);
 
-	const createBinder = (event) => {
-		event.preventDefault();
-		const name = binderName.trim();
-		if (!name) return;
-		onCreateBinder(name);
-		setBinderName("");
-		setIsCreatingBinder(false);
+	const createBinder = (name, configuration) => {
+		onCreateBinder(name, configuration);
+		setPage(0);
+		setSortBy("number-rarity-set");
+		setIsCreateModalOpen(false);
 	};
 
 	return (
@@ -69,34 +157,36 @@ export default function BinderPage({
 						))}
 					</select>
 				</label>
+				<label>
+					<span>SORT CARDS</span>
+					<select
+						aria-label="Sort binder cards"
+						value={sortBy}
+						onChange={(event) => {
+							setSortBy(event.target.value);
+							setPage(0);
+						}}>
+						{binderSortOptions.map((option) => (
+							<option key={option.value} value={option.value}>
+								{option.label}
+							</option>
+						))}
+					</select>
+				</label>
 				<button
 					type="button"
 					className={styles.newBinderButton}
-					onClick={() => setIsCreatingBinder((current) => !current)}>
+					onClick={() => setIsCreateModalOpen(true)}>
 					＋ New binder
 				</button>
 			</div>
-			{isCreatingBinder && (
-				<form className={styles.newBinderForm} onSubmit={createBinder}>
-					<label htmlFor="new-binder-name">BINDER NAME</label>
-					<input
-						id="new-binder-name"
-						value={binderName}
-						onChange={(event) => setBinderName(event.target.value)}
-						maxLength={32}
-						placeholder="e.g. Holo collection"
-						autoFocus
-					/>
-					<button type="submit" disabled={!binderName.trim()}>
-						Create binder
-					</button>
-				</form>
-			)}
 
 			<div className={styles.toolbar}>
 				<div>
 					<strong>
-						{cards.length} {cards.length === 1 ? "card" : "cards"}
+						{isAutomatic
+							? `${collectedGoalCount} / ${goalItems.length} goals`
+							: `${cards.length} ${cards.length === 1 ? "card" : "cards"}`}
 					</strong>
 					<span> · 9-pocket layout</span>
 				</div>
@@ -123,20 +213,14 @@ export default function BinderPage({
 
 			<div className={styles.binder}>
 				<div className={styles.spine} aria-hidden="true">
-					<span>{binders.find((binder) => binder.id === activeBinderId)?.name || "BINDER"}</span>
+					<span>{activeBinder?.name || "BINDER"}</span>
 					<i>✳</i>
 				</div>
 				<div className={styles.pockets}>
 					{Array.from({ length: cardsPerPage }, (_, index) => {
-						const card = pageCards[index];
-						return card ? (
-							<div className={styles.pocket} key={card.id}>
-								<Card
-									card={card}
-									onSelect={onSelectCard}
-								/>
-							</div>
-						) : (
+						const item = pageItems[index];
+						if (!item) {
+							return (
 							<button
 								className={styles.emptyPocket}
 								key={`empty-${page}-${index}`}
@@ -145,13 +229,39 @@ export default function BinderPage({
 								<span>Empty pocket</span>
 							</button>
 						);
+						}
+
+						if (item.type === "goal" && !item.card) {
+							return (
+								<GoalPocket
+									key={item.key}
+									target={item.target}
+									onSelectCard={onSelectCard}
+								/>
+							);
+						}
+
+						return (
+							<div className={styles.pocket} key={item.key}>
+								<Card card={item.card} onSelect={onSelectCard} />
+							</div>
+						);
 					})}
 				</div>
 			</div>
 			<p className={styles.note}>
-				Showing {pageCards.length} of {cards.length}{" "}
-				{cards.length === 1 ? "card" : "cards"} in your collection.
+				{isAutomatic
+					? `${collectedGoalCount} of ${goalItems.length} goals collected. Greyed pockets match cards as they enter your collection.`
+					: `Showing ${pageItems.length} of ${cards.length} ${
+							cards.length === 1 ? "card" : "cards"
+						} in your collection.`}
 			</p>
+			{isCreateModalOpen && (
+				<CreateBinderModal
+					onCreate={createBinder}
+					onClose={() => setIsCreateModalOpen(false)}
+				/>
+			)}
 		</section>
 	);
 }

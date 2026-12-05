@@ -1,8 +1,10 @@
 import React from "react";
 import styles from "../CardDetailsModal.module.css";
+import { isCardInBinder } from "../../../services/binderTargets";
 
 export default function BinderAssignmentsPanel({
 	binders,
+	collectionCards,
 	isInCollection,
 	selectedBinderIds,
 	onToggleBinder,
@@ -25,20 +27,25 @@ export default function BinderAssignmentsPanel({
 					</div>
 				</div>
 				<div className={styles.binderChoices}>
-					{binders.map((binder) => (
-						<label key={binder.id}>
-							<input
-								type="checkbox"
-								checked={selectedBinderIds.includes(binder.id)}
-								onChange={() => onToggleBinder(binder.id)}
-							/>
-							<span>{binder.name}</span>
-							<small>
-								{binder.cardIds.length}{" "}
-								{binder.cardIds.length === 1 ? "card" : "cards"}
-							</small>
-						</label>
-					))}
+					{binders.map((binder) => {
+						const cardCount = collectionCards.filter((card) =>
+							isCardInBinder(binder, card),
+						).length;
+
+						return (
+							<label key={binder.id}>
+								<input
+									type="checkbox"
+									checked={selectedBinderIds.includes(binder.id)}
+									onChange={() => onToggleBinder(binder.id)}
+								/>
+								<span>{binder.name}</span>
+								<small>
+									{cardCount} {cardCount === 1 ? "card" : "cards"}
+								</small>
+							</label>
+						);
+					})}
 				</div>
 				<form className={styles.createBinder} onSubmit={onCreateBinder}>
 					<input

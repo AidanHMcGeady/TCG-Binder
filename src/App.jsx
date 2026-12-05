@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import Components from "./components";
 import { sortCards } from "./components/cards/cardGridUtils";
 import useCardLibrary from "./hooks/useCardLibrary";
+import { isCardInBinder } from "./services/binderTargets";
 import styles from "./App.module.css";
 
 const {
@@ -23,6 +24,7 @@ const pageTitles = {
 
 export default function App() {
 	const {
+		activeBinder,
 		activeBinderId,
 		addCards,
 		addToCollection,
@@ -54,7 +56,7 @@ export default function App() {
 	}, [cards, collectionSort, search]);
 	const assignedBinderIds = selectedCard
 		? binders
-				.filter((binder) => binder.cardIds.includes(selectedCard.id))
+				.filter((binder) => isCardInBinder(binder, selectedCard))
 				.map((binder) => binder.id)
 		: [];
 	const collectionCardIds = cards.map((card) => card.id);
@@ -68,8 +70,8 @@ export default function App() {
 	const openCardSearch = (target) => setSearchTarget(target);
 	const closeCardSearch = () => setSearchTarget(null);
 	const closeCardDetails = () => setSelectedCard(null);
-	const createAndActivateBinder = (name) => {
-		const binder = createBinder(name);
+	const createAndActivateBinder = (name, configuration) => {
+		const binder = createBinder(name, configuration);
 		setActiveBinderId(binder.id);
 		return binder;
 	};
@@ -125,7 +127,9 @@ export default function App() {
 				{page === "binder" && (
 					<BinderPage
 						cards={binderCards}
+						collectionCards={cards}
 						binders={binders}
+						activeBinder={activeBinder}
 						activeBinderId={activeBinderId}
 						onBinderChange={setActiveBinderId}
 						onCreateBinder={createAndActivateBinder}
@@ -170,6 +174,7 @@ export default function App() {
 					defaultBinderId={binders[0]?.id}
 					isInCollection={isSelectedCardInCollection}
 					isInWatchlist={isSelectedCardInWatchlist}
+					collectionCards={cards}
 					collectionCardIds={collectionCardIds}
 					onAddToCollection={addToCollection}
 					onAssignToBinders={assignCardToBinders}

@@ -18,6 +18,79 @@ export const exploreSortOptions = sortOptions.filter(
 		!option.value.startsWith("price") && option.value !== "set-asc",
 );
 
+export const binderSortOptions = [
+	{
+		value: "number-rarity-set",
+		label: "Card number, then rarity, then expansion",
+	},
+	{
+		value: "rarity-number-set",
+		label: "Rarity, then card number, then expansion",
+	},
+	{
+		value: "set-number-rarity",
+		label: "Expansion, then card number, then rarity",
+	},
+	{
+		value: "name-number-rarity-set",
+		label: "Name, then card number, rarity, and expansion",
+	},
+];
+
+export function sortBinderItems(items, sortBy) {
+	const getCard = (item) => item.card || item.target;
+	const compareByName = (first, second) =>
+		collator.compare(getCard(first).name || "", getCard(second).name || "");
+	const compareByCardNumber = (first, second) =>
+		collator.compare(
+			getCard(first).number ?? getCard(first).localId ?? "",
+			getCard(second).number ?? getCard(second).localId ?? "",
+		);
+	const compareByRarity = (first, second) =>
+		collator.compare(getCard(first).rarity || "", getCard(second).rarity || "");
+	const compareBySet = (first, second) =>
+		collator.compare(
+			getCard(first).set || getCard(first).setName || "",
+			getCard(second).set || getCard(second).setName || "",
+		);
+
+	const comparators = {
+		"rarity-number-set": [
+			compareByRarity,
+			compareByCardNumber,
+			compareBySet,
+			compareByName,
+		],
+		"set-number-rarity": [
+			compareBySet,
+			compareByCardNumber,
+			compareByRarity,
+			compareByName,
+		],
+		"name-number-rarity-set": [
+			compareByName,
+			compareByCardNumber,
+			compareByRarity,
+			compareBySet,
+		],
+	};
+	const sortComparators =
+		comparators[sortBy] || [
+			compareByCardNumber,
+			compareByRarity,
+			compareBySet,
+			compareByName,
+		];
+
+	return [...items].sort((first, second) => {
+		for (const compare of sortComparators) {
+			const result = compare(first, second);
+			if (result) return result;
+		}
+		return 0;
+	});
+}
+
 export function sortCards(cards, sortBy) {
 	const sortedCards = [...cards];
 	const compareByName = (first, second) =>

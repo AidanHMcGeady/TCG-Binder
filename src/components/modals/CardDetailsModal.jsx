@@ -33,6 +33,7 @@ export default function CardDetailsModal({
 	defaultBinderId,
 	isInCollection,
 	isInWatchlist,
+	collectionCards,
 	collectionCardIds,
 	onAddToCollection,
 	onAssignToBinders,
@@ -323,6 +324,7 @@ export default function CardDetailsModal({
 							{activeTab === "binders" && (
 								<BinderAssignmentsPanel
 									binders={binders}
+									collectionCards={collectionCards}
 									isInCollection={isInCollection}
 									selectedBinderIds={selectedBinderIds}
 									onToggleBinder={toggleBinder}

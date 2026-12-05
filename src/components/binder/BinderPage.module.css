@@ -33,6 +33,7 @@
 .binderTools {
 	align-items: end;
 	display: flex;
+	flex-wrap: wrap;
 	gap: 9px;
 	margin-top: 21px;
 }
@@ -42,8 +43,7 @@
 	gap: 5px;
 }
 
-.binderTools label > span,
-.newBinderForm > label {
+.binderTools label > span {
 	color: var(--muted);
 	font-size: 8px;
 	font-weight: 600;
@@ -61,6 +61,10 @@
 	padding: 0 9px;
 }
 
+.binderTools select[aria-label="Sort binder cards"] {
+	max-width: min(320px, 58vw);
+}
+
 .newBinderButton,
 .newBinderForm button {
 	background: var(--accent-soft);
@@ -70,26 +74,6 @@
 	font-size: 9px;
 	min-height: 31px;
 	padding: 0 10px;
-}
-
-.newBinderForm {
-	align-items: end;
-	display: flex;
-	gap: 8px;
-	margin-top: 10px;
-}
-
-.newBinderForm > label {
-	align-self: center;
-}
-
-.newBinderForm input {
-	min-width: 190px;
-}
-
-.newBinderForm button:disabled {
-	cursor: default;
-	opacity: 0.5;
 }
 
 .toolbar {
@@ -207,6 +191,102 @@
 	font-weight: 300;
 }
 
+.goalPocket {
+	background: var(--surface);
+	border: 1px dashed var(--line-strong);
+	border-radius: 5px;
+	color: inherit;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	font: inherit;
+	min-width: 0;
+	opacity: 0.78;
+	padding: 8px;
+	text-align: left;
+	width: 100%;
+}
+
+.goalPocket:not(:disabled):hover {
+	border-color: var(--accent);
+	opacity: 1;
+}
+
+.goalPocket:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.goalArtwork {
+	align-items: center;
+	aspect-ratio: 0.716;
+	background: var(--surface-hover);
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	display: flex;
+	justify-content: center;
+	position: relative;
+}
+
+.goalArtwork img {
+	border-radius: 3px;
+	filter: grayscale(1);
+	height: 100%;
+	inset: 0;
+	object-fit: contain;
+	opacity: 0.85;
+	position: absolute;
+	width: 100%;
+}
+
+.goalArtwork > span {
+	color: var(--subtle);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: clamp(24px, 3vw, 42px);
+}
+
+.goalArtwork small {
+	color: var(--subtle);
+	font-size: 6px;
+	font-weight: 700;
+	letter-spacing: 0.8px;
+	position: absolute;
+	right: 6px;
+	top: 6px;
+	z-index: 1;
+}
+
+.goalInfo {
+	display: grid;
+	gap: 3px;
+	margin-top: 7px;
+	min-width: 0;
+}
+
+.goalInfo strong,
+.goalInfo > span {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.goalInfo strong {
+	color: var(--muted);
+	font-size: 9px;
+	font-weight: 600;
+}
+
+.goalInfo > span,
+.goalStatus {
+	color: var(--subtle);
+	font-size: 7px;
+}
+
+.goalStatus {
+	margin-top: 6px;
+	text-transform: uppercase;
+}
+
 .note {
 	color: var(--muted);
 	font-size: 9px;
@@ -254,16 +334,6 @@
 
 	.binderTools {
 		margin-top: 16px;
-	}
-
-	.newBinderForm {
-		align-items: stretch;
-		flex-wrap: wrap;
-	}
-
-	.newBinderForm input {
-		flex: 1 1 160px;
-		min-width: 0;
 	}
 
 	.heading {
@@ -319,5 +389,24 @@
 
 	.emptyPocket span:first-child {
 		font-size: 14px;
+	}
+
+	.goalPocket {
+		padding: 3px;
+	}
+
+	.goalArtwork small {
+		font-size: 5px;
+		right: 3px;
+		top: 3px;
+	}
+
+	.goalInfo strong {
+		font-size: 7px;
+	}
+
+	.goalInfo > span,
+	.goalStatus {
+		font-size: 6px;
 	}
 }

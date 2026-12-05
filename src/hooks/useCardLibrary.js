@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { starterCards } from "../data/starterCards";
+import { isCardInBinder } from "../services/binderTargets";
 
 function prependNewCards(existingCards, cardsToAdd) {
 	const seenIds = new Set(existingCards.map((card) => card.id));
@@ -20,6 +21,9 @@ export default function useCardLibrary() {
 		{
 			id: "main",
 			name: "Main Binder",
+			mode: "manual",
+			targetType: null,
+			targets: [],
 			cardIds: starterCards.map((card) => card.id),
 		},
 	]);
@@ -27,8 +31,8 @@ export default function useCardLibrary() {
 
 	const activeBinder = binders.find((binder) => binder.id === activeBinderId);
 	const binderCards = useMemo(() => {
-		const binderCardIds = new Set(activeBinder?.cardIds || []);
-		return cards.filter((card) => binderCardIds.has(card.id));
+		if (!activeBinder) return [];
+		return cards.filter((card) => isCardInBinder(activeBinder, card));
 	}, [activeBinder, cards]);
 
 	const addCards = (target, cardsToAdd) => {
@@ -101,10 +105,18 @@ export default function useCardLibrary() {
 		);
 	};
 
-	const createBinder = (name) => {
+	const createBinder = (name, configuration = {}) => {
+		const mode =
+			configuration.mode === "automatic" ? "automatic" : "manual";
 		const binder = {
 			id: `binder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
 			name,
+			mode,
+			targetType: mode === "automatic" ? configuration.targetType : null,
+			targets:
+				mode === "automatic" && Array.isArray(configuration.targets)
+					? configuration.targets
+					: [],
 			cardIds: [],
 		};
 		setBinders((current) => [...current, binder]);
@@ -112,6 +124,7 @@ export default function useCardLibrary() {
 	};
 
 	return {
+		activeBinder,
 		activeBinderId,
 		addCards,
 		addToCollection,
