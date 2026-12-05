@@ -20,16 +20,16 @@ export const exploreSortOptions = sortOptions.filter(
 
 export const binderSortOptions = [
 	{
+		value: "set-number-rarity",
+		label: "Expansion, then card number, then rarity",
+	},
+	{
 		value: "number-rarity-set",
 		label: "Card number, then rarity, then expansion",
 	},
 	{
 		value: "rarity-number-set",
 		label: "Rarity, then card number, then expansion",
-	},
-	{
-		value: "set-number-rarity",
-		label: "Expansion, then card number, then rarity",
 	},
 	{
 		value: "name-number-rarity-set",

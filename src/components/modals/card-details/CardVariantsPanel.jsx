@@ -46,6 +46,7 @@ export default function CardVariantsPanel({
 									<VariantArtwork
 										src={printCard.image}
 										variant={printCard.variant}
+										rarity={printCard.rarity}
 										className={styles.variantThumbnail}
 									/>
 									<div>

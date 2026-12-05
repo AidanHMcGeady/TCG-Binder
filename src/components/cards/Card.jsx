@@ -17,6 +17,7 @@ export default function Card({ card, onSelect, showDetails = true }) {
 					<VariantArtwork
 						src={card.image}
 						variant={card.variant}
+						rarity={card.rarity}
 						className={artStyles.imageArtwork}
 					/>
 				) : (

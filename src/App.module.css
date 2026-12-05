@@ -51,6 +51,14 @@
 	width: 5px;
 }
 
+.syncError {
+	color: var(--danger);
+}
+
+.syncError i {
+	background: var(--danger);
+}
+
 .helpButton {
 	background: transparent;
 	border: 1px solid var(--line);
@@ -92,6 +100,11 @@
 
 	.syncStatus {
 		display: none;
+	}
+
+	.syncStatus.syncError {
+		display: inline-block;
+		font-size: 8px;
 	}
 }
 

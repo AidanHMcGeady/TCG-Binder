@@ -37,6 +37,7 @@ export default function App() {
 		removeFromCollection,
 		removeFromWatchlist,
 		setActiveBinderId,
+		storageError,
 		watchlist,
 	} = useCardLibrary();
 	const [page, setPage] = useState("collection");
@@ -101,8 +102,14 @@ export default function App() {
 						Library <span>/</span> <strong>{pageTitles[page]}</strong>
 					</div>
 					<div className={styles.topbarRight}>
-						<span className={styles.syncStatus}>
-							<i /> All changes saved
+						<span
+							className={`${styles.syncStatus} ${
+								storageError ? styles.syncError : ""
+							}`}
+							role={storageError ? "alert" : undefined}
+							title={storageError || undefined}>
+							<i />
+							{storageError ? "Not saved on this device" : "Saved on this device"}
 						</span>
 						<button className={styles.helpButton} aria-label="Help">
 							?

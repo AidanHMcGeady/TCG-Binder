@@ -71,6 +71,7 @@ function VariantCardOption({
 			<VariantArtwork
 				src={card.image || details.image}
 				variant={variant}
+				rarity={details.rarity || card.rarity}
 				className={styles.cardVisual}
 				placeholder={
 					<span className={styles.cardImagePlaceholder}>✧</span>

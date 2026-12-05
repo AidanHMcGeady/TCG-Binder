@@ -205,6 +205,7 @@ export default function CardDetailsModal({
 									<VariantArtwork
 										src={card.image}
 										variant={card.variant}
+										rarity={card.rarity}
 										resolution="high"
 										className={artStyles.imageArtwork}
 									/>

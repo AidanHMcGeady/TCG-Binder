@@ -67,7 +67,7 @@ export default function BinderPage({
 }) {
 	const [page, setPage] = useState(0);
 	const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-	const [sortBy, setSortBy] = useState("number-rarity-set");
+	const [sortBy, setSortBy] = useState("set-number-rarity");
 	const isAutomatic = activeBinder?.mode === "automatic";
 	const goalItems = useMemo(
 		() =>
@@ -117,7 +117,7 @@ export default function BinderPage({
 	const createBinder = (name, configuration) => {
 		onCreateBinder(name, configuration);
 		setPage(0);
-		setSortBy("number-rarity-set");
+		setSortBy("set-number-rarity");
 		setIsCreateModalOpen(false);
 	};
 

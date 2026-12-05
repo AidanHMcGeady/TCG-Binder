@@ -1,6 +1,6 @@
 # Project architecture
 
-This project is a small, client-side React application. It has no server or database: React state holds the current collection, watchlist, binders, and page selections until the browser reloads.
+This project is a small, client-side React application. It has no server or database: React state holds the current collection, watchlist, and binders, with the library saved to browser localStorage so it survives reloads on the same device.
 
 ## Source layout
 
@@ -36,11 +36,11 @@ Component-specific styles live beside their component as CSS Modules. `styles/gl
 
 `main.jsx` mounts `App`. The app owns the active page, collection search and sort, grid column count, and which modal/card is open. It delegates library operations to `useCardLibrary`, then passes data and callbacks to the page components.
 
-`useCardLibrary` owns the cards, watchlist, binders, and active binder. A card has a unique ID for its specific print; binder records store those IDs rather than copying the card data. Removing a card from the collection also removes its ID from every binder. Bulk additions skip cards already in the destination.
+`useCardLibrary` owns the cards, watchlist, binders, and active binder. Cards, watchlist entries, and binder definitions are serialized together under a versioned localStorage key and restored on startup; storage errors appear in the top-bar save status. This is browser/device-local persistence, not account sync. A card has a unique ID for its specific print; binder records store those IDs rather than copying the card data. Removing a card from the collection also removes its ID from every binder. Bulk additions skip cards already in the destination.
 
 Explore-specific API requests, filtering, pagination, and bulk-selection state live in `useExploreCatalog`. Explore opens on the set-logo catalog for the selected language; a card-name search queries the full catalog and groups matching cards by expansion. Optional cameo lookup uses `services/cameoDatabase.js` to fetch the matching Pokédex generation from the public [Cameo Pokémon Card Database](https://docs.google.com/spreadsheets/d/18nIkOgqQrHZTz0TrH_gL1e1nL1RcHiCmPF5finAjToY/edit?gid=1923267969#gid=1923267969), then resolves its set and card references with TCGdex. Promo rarity and non-standard stamps supplied by TCGdex are identified on each print; unlisted prize versions are not inferred. The page component composes that hook with the catalog controls, set grid, and print grid.
 
-The Collection and Watchlist grids can change their column count and sort order. The default grid is three columns. The Binder intentionally uses a separate, fixed 3 × 3 layout and paginates nine cards at a time. Automatic binders resolve Pokémon goals to TCGdex print and variant targets during creation; uncollected pockets show monochrome card artwork and open that print's details when clicked. The details modal offers add or remove actions according to collection membership. Optional cameo targets use the curated cameo database, and optional evolution-line targets use PokéAPI. Binder sorting defaults to card number, then rarity, then expansion.
+The Collection and Watchlist grids can change their column count and sort order. The default grid is three columns. The Binder intentionally uses a separate, fixed 3 × 3 layout and paginates nine cards at a time. Automatic binders resolve Pokémon goals to TCGdex print and variant targets during creation; uncollected pockets show monochrome card artwork and open that print's details when clicked. The details modal offers add or remove actions according to collection membership. Optional cameo targets use the curated cameo database, and optional evolution-line targets use PokéAPI. Binder sorting defaults to expansion, then card number, then rarity.
 
 ## TCGdex data flow
 

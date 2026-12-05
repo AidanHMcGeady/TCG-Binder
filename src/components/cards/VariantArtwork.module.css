@@ -59,6 +59,49 @@
 	opacity: 0.8;
 }
 
+.fullArtFoil {
+	background:
+		repeating-linear-gradient(
+			135deg,
+			transparent 0 17px,
+			rgba(255, 255, 255, 0.08) 18px,
+			transparent 20px
+		),
+		linear-gradient(
+			112deg,
+			transparent 12%,
+			rgba(111, 199, 255, 0.13) 31%,
+			rgba(232, 161, 255, 0.29) 47%,
+			rgba(255, 228, 172, 0.2) 55%,
+			transparent 78%
+		);
+}
+
+.sirFoil {
+	background:
+		radial-gradient(
+			ellipse at 18% 16%,
+			rgba(255, 239, 177, 0.46),
+			transparent 29%
+		),
+		radial-gradient(
+			ellipse at 82% 78%,
+			rgba(187, 133, 255, 0.43),
+			transparent 34%
+		),
+		conic-gradient(
+			from 35deg at 52% 48%,
+			transparent 0deg,
+			rgba(111, 218, 255, 0.18) 45deg,
+			transparent 90deg,
+			rgba(255, 139, 202, 0.2) 150deg,
+			transparent 205deg,
+			rgba(255, 236, 164, 0.2) 260deg,
+			transparent 320deg
+		);
+	opacity: 0.9;
+}
+
 .variantDecal {
 	background: rgba(43, 34, 62, 0.94);
 	border-radius: 2px;
