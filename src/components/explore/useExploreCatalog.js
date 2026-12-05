@@ -5,7 +5,9 @@ import {
 	fetchTCGdexSets,
 	getTCGdexCardDetails,
 	getTCGdexVariantOptions,
+	searchTCGdexCatalogCards,
 } from "../../services/tcgdex";
+import { searchCameoCards } from "../../services/cameoDatabase";
 import { sortCards } from "../cards/cardGridUtils";
 
 const pageSize = 24;
@@ -26,7 +28,13 @@ export default function useExploreCatalog({
 	const [setsStatus, setSetsStatus] = useState("loading");
 	const [selectedSetId, setSelectedSetId] = useState("");
 	const [setCards, setSetCards] = useState([]);
-	const [cardsStatus, setCardsStatus] = useState("idle");
+	const [setCardsStatus, setSetCardsStatus] = useState("idle");
+	const [searchCards, setSearchCards] = useState([]);
+	const [searchStatus, setSearchStatus] = useState("idle");
+	const [includeCameos, setIncludeCameos] = useState(false);
+	const [cameoCards, setCameoCards] = useState([]);
+	const [cameoStatus, setCameoStatus] = useState("idle");
+	const [cameoError, setCameoError] = useState("");
 	const [query, setQuery] = useState("");
 	const [sortBy, setSortBy] = useState("number-asc");
 	const [destination, setDestination] = useState("collection");
@@ -45,6 +53,12 @@ export default function useExploreCatalog({
 		setSets([]);
 		setSelectedSetId("");
 		setSetCards([]);
+		setSearchCards([]);
+		setSearchStatus("idle");
+		setCameoCards([]);
+		setCameoStatus("idle");
+		setCameoError("");
+		if (game === "pocket") setIncludeCameos(false);
 		setVariantData({});
 		setSelectedVariantIds([]);
 		setQuery("");
@@ -58,7 +72,7 @@ export default function useExploreCatalog({
 				if (controller.signal.aborted) return;
 				setSets(results);
 				setSetsStatus("ready");
-				setSelectedSetId(results.at(-1)?.id || "");
+				setSelectedSetId("");
 			})
 			.catch((requestError) => {
 				if (!controller.signal.aborted) {
@@ -82,12 +96,12 @@ export default function useExploreCatalog({
 	useEffect(() => {
 		if (!selectedSetId) {
 			setSetCards([]);
-			setCardsStatus("idle");
+			setSetCardsStatus("idle");
 			return undefined;
 		}
 
 		const controller = new AbortController();
-		setCardsStatus("loading");
+		setSetCardsStatus("loading");
 		setSetCards([]);
 		setVariantData({});
 		setSelectedVariantIds([]);
@@ -98,8 +112,10 @@ export default function useExploreCatalog({
 		fetchTCGdexSetCards(selectedSetId, language, controller.signal)
 			.then((set) => {
 				if (controller.signal.aborted) return;
-				setSetCards(set.cards);
-				setCardsStatus("ready");
+				setSetCards(
+					set.cards.map((card) => ({ ...card, setId: selectedSetId })),
+				);
+				setSetCardsStatus("ready");
 			})
 			.catch((requestError) => {
 				if (!controller.signal.aborted) {
@@ -109,7 +125,7 @@ export default function useExploreCatalog({
 							"Could not load cards for this set.",
 						),
 					);
-					setCardsStatus("error");
+					setSetCardsStatus("error");
 				}
 			});
 
@@ -120,29 +136,208 @@ export default function useExploreCatalog({
 		};
 	}, [selectedSetId, language]);
 
+	useEffect(() => {
+		const normalizedQuery = query.trim();
+		if (normalizedQuery.length < 2) {
+			setSearchCards([]);
+			setSearchStatus("idle");
+			return undefined;
+		}
+		if (setsStatus !== "ready") {
+			setSearchStatus("loading");
+			return undefined;
+		}
+
+		const controller = new AbortController();
+		setSearchCards([]);
+		setSearchStatus("loading");
+		const timeout = window.setTimeout(async () => {
+			setError("");
+			try {
+				const results = await searchTCGdexCatalogCards(
+					normalizedQuery,
+					language,
+					controller.signal,
+				);
+				if (controller.signal.aborted) return;
+				const setsById = [...sets].sort(
+					(first, second) => second.id.length - first.id.length,
+				);
+				const mappedResults = results.flatMap((card) => {
+					const set = setsById.find((entry) =>
+						card.id.startsWith(`${entry.id}-`),
+					);
+					return set ? [{ ...card, setId: set.id }] : [];
+				});
+				setSearchCards(mappedResults);
+				setSearchStatus("ready");
+			} catch (searchError) {
+				if (!controller.signal.aborted) {
+					setError(
+						getErrorMessage(
+							searchError,
+							"Could not search cards in the TCGdex catalog.",
+						),
+					);
+					setSearchStatus("error");
+				}
+			}
+		}, 300);
+
+		return () => {
+			window.clearTimeout(timeout);
+			controller.abort();
+		};
+	}, [query, sets, setsStatus, language]);
+
+	useEffect(() => {
+		const normalizedQuery = query.trim();
+		if (!includeCameos || normalizedQuery.length < 2) {
+			setCameoCards([]);
+			setCameoStatus("idle");
+			setCameoError("");
+			return undefined;
+		}
+		if (game === "pocket") {
+			setCameoCards([]);
+			setCameoStatus("ready");
+			setCameoError("");
+			return undefined;
+		}
+		if (searchStatus !== "ready" || setsStatus !== "ready") {
+			setCameoCards([]);
+			setCameoStatus("loading");
+			return undefined;
+		}
+
+		const exactNameMatches = searchCards
+			.filter(
+				(card) =>
+					card.name.trim().toLocaleLowerCase() ===
+					normalizedQuery.toLocaleLowerCase(),
+			)
+			.slice(0, 3);
+		if (exactNameMatches.length === 0) {
+			setCameoCards([]);
+			setCameoStatus("ready");
+			setCameoError("");
+			return undefined;
+		}
+
+		const controller = new AbortController();
+		setCameoCards([]);
+		setCameoStatus("loading");
+		setCameoError("");
+
+		const loadCameos = async () => {
+			const details = await Promise.all(
+				exactNameMatches.map((card) =>
+					getTCGdexCardDetails(card.id, language, controller.signal),
+				),
+			);
+			const dexIds = [
+				...new Set(
+					details.flatMap((card) =>
+						card.category === "Pokemon" && Array.isArray(card.dexId)
+							? card.dexId
+							: [],
+					),
+				),
+			];
+			if (dexIds.length === 0) return [];
+
+			return searchCameoCards({
+				dexIds,
+				game,
+				language,
+				availableSets: sets,
+				pokemonName: normalizedQuery,
+				signal: controller.signal,
+			});
+		};
+
+		loadCameos()
+			.then((results) => {
+				if (controller.signal.aborted) return;
+				setCameoCards(results);
+				setCameoStatus("ready");
+			})
+			.catch((requestError) => {
+				if (!controller.signal.aborted) {
+					setCameoError(
+						getErrorMessage(
+							requestError,
+							"Could not load cameo cards from the curated database.",
+						),
+					);
+					setCameoStatus("error");
+				}
+			});
+
+		return () => controller.abort();
+	}, [
+		includeCameos,
+		query,
+		searchCards,
+		searchStatus,
+		setsStatus,
+		sets,
+		language,
+		game,
+	]);
+
 	const availableCards =
 		destination === "collection" ? collectionCards : watchlistCards;
 	const existingIds = useMemo(
 		() => new Set(availableCards.map((card) => card.id)),
 		[availableCards],
 	);
+	const selectedSet = sets.find((set) => set.id === selectedSetId);
+	const searchCardsWithCameos = useMemo(() => {
+		if (!includeCameos || cameoCards.length === 0) return searchCards;
+		const mergedCards = new Map(searchCards.map((card) => [card.id, card]));
+		cameoCards.forEach((card) => {
+			mergedCards.set(card.id, {
+				...mergedCards.get(card.id),
+				...card,
+			});
+		});
+		return [...mergedCards.values()];
+	}, [searchCards, cameoCards, includeCameos]);
+	const activeCards = query.trim() ? searchCardsWithCameos : setCards;
+	const cardsStatus = query.trim()
+		? searchStatus
+		: selectedSetId
+			? setCardsStatus
+			: "idle";
 	const filteredCards = useMemo(() => {
 		const normalizedQuery = query.trim().toLowerCase();
-		const filtered = setCards.filter(
+		const filtered = activeCards.filter(
 			(card) =>
 				!normalizedQuery ||
+				card.isCameo ||
 				`${card.name} ${card.localId}`
 					.toLowerCase()
 					.includes(normalizedQuery),
 		);
 		return sortCards(filtered, sortBy);
-	}, [setCards, query, sortBy]);
+	}, [activeCards, query, sortBy]);
 	const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
 	const visibleCards = useMemo(
 		() => filteredCards.slice(page * pageSize, (page + 1) * pageSize),
 		[filteredCards, page],
 	);
-	const selectedSet = sets.find((set) => set.id === selectedSetId);
+	const visibleCardGroups = useMemo(() => {
+		if (!visibleCards.length) return [];
+		if (!query.trim()) {
+			return selectedSet ? [{ set: selectedSet, cards: visibleCards }] : [];
+		}
+
+		return sets.flatMap((set) => {
+			const cards = visibleCards.filter((card) => card.setId === set.id);
+			return cards.length ? [{ set, cards }] : [];
+		});
+	}, [query, selectedSet, sets, visibleCards]);
 	const visibleVariantEntries = useMemo(
 		() =>
 			visibleCards.flatMap((card) => {
@@ -173,7 +368,7 @@ export default function useExploreCatalog({
 		);
 	const selectedCards = useMemo(
 		() =>
-			setCards.flatMap((card) => {
+			activeCards.flatMap((card) => {
 				const cardVariants = variantData[card.id];
 				if (cardVariants?.status !== "ready") return [];
 				return cardVariants.variants
@@ -189,7 +384,7 @@ export default function useExploreCatalog({
 						variant,
 					}));
 			}),
-		[setCards, variantData, selectedVariantIds, existingIds],
+		[activeCards, variantData, selectedVariantIds, existingIds],
 	);
 
 	const clearVariantSelections = () => {
@@ -301,18 +496,15 @@ export default function useExploreCatalog({
 		}
 	};
 
-	const clearSearch = () => {
-		setQuery("");
-		setPage(0);
-	};
-
 	return {
 		addError,
 		addSelectedCards,
 		allVisibleSelected,
 		allVisibleVariantsReady,
 		cardsStatus,
-		clearSearch,
+		cameoCards,
+		cameoError,
+		cameoStatus,
 		clearVariantSelections,
 		destination,
 		error,
@@ -320,6 +512,7 @@ export default function useExploreCatalog({
 		filteredCards,
 		game,
 		hasPendingVariantRows,
+		includeCameos,
 		isAdding,
 		language,
 		loadCardVariants,
@@ -334,7 +527,9 @@ export default function useExploreCatalog({
 		sets,
 		setsStatus,
 		setAddError,
+		setIncludeCameos,
 		setDestination,
+		setError,
 		setGame,
 		setLanguage,
 		setPage,
@@ -347,6 +542,7 @@ export default function useExploreCatalog({
 		success,
 		variantData,
 		visibleCards,
+		visibleCardGroups,
 		visibleVariantEntries,
 		toggleVisibleCards,
 	};

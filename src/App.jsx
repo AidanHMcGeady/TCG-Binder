@@ -39,7 +39,7 @@ export default function App() {
 	} = useCardLibrary();
 	const [page, setPage] = useState("collection");
 	const [collectionSort, setCollectionSort] = useState("number-asc");
-	const [gridColumns, setGridColumns] = useState("5");
+	const [gridColumns, setGridColumns] = useState("3");
 	const [search, setSearch] = useState("");
 	const [searchTarget, setSearchTarget] = useState(null);
 	const [selectedCard, setSelectedCard] = useState(null);

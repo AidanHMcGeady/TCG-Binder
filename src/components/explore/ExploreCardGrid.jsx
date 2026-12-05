@@ -2,6 +2,26 @@ import React from "react";
 import VariantArtwork from "../cards/VariantArtwork";
 import styles from "./ExplorePage.module.css";
 
+function getSpecialStampLabel(variant) {
+	const stamps = Array.isArray(variant.stamp)
+		? variant.stamp
+		: variant.stamp
+			? [variant.stamp]
+			: [];
+	const specialStamps = stamps.filter(
+		(stamp) => !["set-logo", "first-edition"].includes(stamp.toLowerCase()),
+	);
+	if (specialStamps.length === 0) return "";
+
+	return specialStamps.some((stamp) =>
+		/(award|champ|cup|event|league|medal|play|prerelease|prize|reward|silver|gold|bronze|staff|tournament|world)/i.test(
+			stamp,
+		),
+	)
+		? "Prize / event stamp"
+		: "Special stamp";
+}
+
 function VariantLoadingCard({ card, status, onRetry }) {
 	return (
 		<div className={styles.variantLoadingCard}>
@@ -32,6 +52,10 @@ function VariantCardOption({
 	const entryId = `${card.id}::${variant.key}`;
 	const alreadyAdded = existingIds.has(entryId);
 	const selected = selectedVariantIds.includes(entryId);
+	const isPromo =
+		details.rarity?.toLowerCase() === "promo" ||
+		/promo/i.test(details.set?.name || "");
+	const specialStampLabel = getSpecialStampLabel(variant);
 
 	return (
 		<label
@@ -56,6 +80,24 @@ function VariantCardOption({
 				<strong>{card.name}</strong>
 				<span>#{card.localId}</span>
 				<span className={styles.cardVariantLabel}>{variant.label}</span>
+				{isPromo && (
+					<span className={styles.specialIssueLabel}>Promo</span>
+				)}
+				{specialStampLabel && (
+					<span
+						className={styles.specialIssueLabel}
+						title={variant.label}>
+						{specialStampLabel}
+					</span>
+				)}
+				{card.isCameo && (
+					<span
+						className={styles.cameoLabel}
+						title={card.cameoNotes || `Cameo appearance of ${card.cameoPokemon}`}>
+						Cameo · {card.cameoPokemon}
+						{card.cameoNotes ? ` · ${card.cameoNotes}` : ""}
+					</span>
+				)}
 				{alreadyAdded && <span className={styles.addedLabel}>Added</span>}
 			</span>
 		</label>

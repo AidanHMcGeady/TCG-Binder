@@ -36,16 +36,16 @@ Component-specific styles live beside their component as CSS Modules. `styles/gl
 
 `useCardLibrary` owns the cards, watchlist, binders, and active binder. A card has a unique ID for its specific print; binder records store those IDs rather than copying the card data. Removing a card from the collection also removes its ID from every binder. Bulk additions skip cards already in the destination.
 
-Explore-specific API requests, filtering, pagination, and bulk-selection state live in `useExploreCatalog`. The page component composes that hook with the catalog controls and print grid.
+Explore-specific API requests, filtering, pagination, and bulk-selection state live in `useExploreCatalog`. Explore opens on the set-logo catalog for the selected language; a card-name search queries the full catalog and groups matching cards by expansion. Optional cameo lookup uses `services/cameoDatabase.js` to fetch the matching Pokédex generation from the public [Cameo Pokémon Card Database](https://docs.google.com/spreadsheets/d/18nIkOgqQrHZTz0TrH_gL1e1nL1RcHiCmPF5finAjToY/edit?gid=1923267969#gid=1923267969), then resolves its set and card references with TCGdex. Promo rarity and non-standard stamps supplied by TCGdex are identified on each print; unlisted prize versions are not inferred. The page component composes that hook with the catalog controls, set grid, and print grid.
 
-The Collection and Watchlist grids can change their column count and sort order. The default grid is five columns. The Binder intentionally uses a separate, fixed 3 × 3 layout and paginates nine cards at a time.
+The Collection and Watchlist grids can change their column count and sort order. The default grid is three columns. The Binder intentionally uses a separate, fixed 3 × 3 layout and paginates nine cards at a time.
 
 ## TCGdex data flow
 
 The `services/tcgdex.js` module is the boundary between the UI and the TCGdex REST API:
 
-1. Explore asks the service for sets using the selected game and language.
-2. Selecting a set fetches its card summaries. Each visible card's full record is fetched as needed to discover available print variants.
+1. Explore asks the service for sets using the selected game and language, then shows the available expansion logos.
+2. Selecting a set fetches its card summaries. Searching by card name queries all matching card summaries and groups them by expansion. Each visible card's full record is fetched as needed to discover available print variants.
 3. `getTCGdexVariantOptions` turns TCGdex's variant metadata into displayable choices. `createTCGdexCard` maps a TCGdex record into the smaller card shape used by the app; each variant receives a distinct ID.
 4. Search and card details use the same service for card lookup, prices, artwork URLs, and card facts.
 5. Page components call library callbacks to add or remove normalized cards. API errors are displayed in the relevant page or dialog.

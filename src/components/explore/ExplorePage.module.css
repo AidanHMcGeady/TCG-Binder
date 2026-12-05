@@ -37,7 +37,7 @@
 	border-radius: 7px;
 	display: grid;
 	gap: 18px;
-	grid-template-columns: minmax(240px, 1fr) minmax(130px, 0.6fr) minmax(220px, 1fr);
+	grid-template-columns: minmax(240px, 1fr) minmax(180px, 0.6fr);
 	margin-top: 30px;
 	padding: 17px;
 }
@@ -120,12 +120,140 @@
 	padding: 13px 2px;
 }
 
+.backToSets {
+	background: #f5f6f1;
+	border: 1px solid #e8e9e3;
+	border-radius: 4px;
+	color: #687365;
+	cursor: pointer;
+	flex: 0 0 auto;
+	font: inherit;
+	font-size: 9px;
+	padding: 8px 10px;
+}
+
+.backToSets:hover {
+	background: #edf0e9;
+	color: #405641;
+}
+
 .setSummary > img {
 	height: auto;
 	max-height: 33px;
 	max-width: 72px;
 	object-fit: contain;
 	width: auto;
+}
+
+.setGrid {
+	display: grid;
+	gap: 12px;
+	grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+	margin-top: 16px;
+}
+
+.setTile {
+	align-items: center;
+	background: #fff;
+	border: 1px solid #e8e9e3;
+	border-radius: 6px;
+	color: #455146;
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	gap: 7px;
+	justify-content: flex-start;
+	min-height: 132px;
+	padding: 12px 10px;
+	text-align: center;
+	transition:
+		border-color 140ms ease,
+		box-shadow 140ms ease,
+		transform 140ms ease;
+}
+
+.setTile:hover {
+	border-color: #bdc9b8;
+	box-shadow: 0 4px 14px rgba(48, 62, 49, 0.09);
+	transform: translateY(-2px);
+}
+
+.setLogoArea {
+	align-items: center;
+	display: flex;
+	height: 62px;
+	justify-content: center;
+	width: 100%;
+}
+
+.setLogo {
+	max-height: 58px;
+	max-width: 100%;
+	object-fit: contain;
+}
+
+.setLogoFallback {
+	color: #71806d;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 21px;
+	font-weight: 600;
+	letter-spacing: 1.5px;
+	line-height: 1.2;
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.setTile > strong {
+	color: #455146;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.setTile > span:last-child {
+	color: #969b91;
+	font-size: 8px;
+}
+
+.catalogHint {
+	color: #858b81;
+	font-size: 10px;
+	margin: 17px 0 0;
+}
+
+.setResultsGroup {
+	margin-top: 21px;
+}
+
+.resultSetHeading {
+	align-items: center;
+	border-bottom: 1px solid #e8e9e3;
+	display: flex;
+	gap: 11px;
+	min-height: 47px;
+	padding: 0 2px 9px;
+}
+
+.resultSetHeading > img {
+	max-height: 32px;
+	max-width: 70px;
+	object-fit: contain;
+}
+
+.resultSetHeading h2 {
+	color: #39483c;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 15px;
+	font-weight: 500;
+	margin: 0;
+}
+
+.resultSetHeading span {
+	color: #969b91;
+	display: block;
+	font-size: 8px;
+	margin-top: 3px;
 }
 
 .setSummary h2 {
@@ -195,6 +323,58 @@
 	height: 33px;
 	padding: 0 9px;
 	width: 225px;
+}
+
+.searchTools {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+}
+
+.cameoControls {
+	align-items: flex-start;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+.cameoToggle {
+	align-items: center;
+	color: #687365;
+	cursor: pointer;
+	display: flex;
+	font-size: 9px;
+	gap: 6px;
+	white-space: nowrap;
+}
+
+.cameoToggle input {
+	accent-color: #617c62;
+	cursor: pointer;
+	height: 13px;
+	margin: 0;
+	width: 13px;
+}
+
+.cameoToggle input:disabled {
+	cursor: not-allowed;
+}
+
+.cameoSource {
+	color: #92978d;
+	font-size: 8px;
+	margin-left: 19px;
+	text-decoration: none;
+}
+
+.cameoSource:hover {
+	color: #45634d;
+}
+
+.specialIssueHint {
+	color: #92978d;
+	font-size: 8px;
+	margin-left: 19px;
 }
 
 .search > span {
@@ -389,6 +569,26 @@
 	letter-spacing: 0.5px;
 }
 
+.cardInfo .cameoLabel {
+	color: #a16d44;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	line-height: 1.4;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cardInfo .specialIssueLabel {
+	color: #8a7047;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0.2px;
+	line-height: 1.4;
+	text-transform: uppercase;
+}
+
 .cardInfo .addedLabel {
 	color: #718b6d;
 	font-size: 9px;
@@ -491,6 +691,12 @@
 	padding: 7px 10px;
 }
 
+.cameoEmpty {
+	color: #858b81;
+	font-size: 9px;
+	margin: 8px 0;
+}
+
 @media (max-width: 1000px) {
 	.page {
 		padding-left: 35px;
@@ -515,6 +721,37 @@
 
 	.exploreControls {
 		grid-template-columns: 1fr 1fr;
+	}
+
+	.cardToolbar {
+		align-items: flex-start;
+		flex-direction: column;
+		gap: 11px;
+	}
+
+	.searchTools {
+		align-items: stretch;
+		flex-direction: column;
+		gap: 8px;
+		width: 100%;
+	}
+
+	.search {
+		width: 100%;
+	}
+
+	.cameoControls {
+		align-items: center;
+		flex-direction: row;
+		justify-content: space-between;
+	}
+
+	.cameoSource {
+		margin-left: 0;
+	}
+
+	.specialIssueHint {
+		margin-left: 0;
 	}
 
 	.gameField {
@@ -562,10 +799,6 @@
 
 	.destination select {
 		flex: 1;
-	}
-
-	.search {
-		width: 160px;
 	}
 
 	.cardGrid {

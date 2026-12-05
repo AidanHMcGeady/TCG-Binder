@@ -10,15 +10,12 @@ const games = [
 export default function ExploreCatalogControls({
 	game,
 	language,
-	sets,
-	setsStatus,
-	selectedSetId,
 	selectedSet,
 	destination,
 	onGameChange,
 	onLanguageChange,
-	onSetChange,
 	onDestinationChange,
+	onBackToSets,
 }) {
 	return (
 		<>
@@ -50,28 +47,16 @@ export default function ExploreCatalogControls({
 						))}
 					</select>
 				</label>
-				<label className={styles.selectField}>
-					<span className={styles.fieldLabel}>SET</span>
-					<select
-						value={selectedSetId}
-						onChange={(event) => onSetChange(event.target.value)}
-						disabled={setsStatus !== "ready" || sets.length === 0}>
-						{setsStatus === "loading" && <option value="">Loading sets…</option>}
-						{setsStatus === "error" && <option value="">Sets unavailable</option>}
-						{setsStatus === "ready" && sets.length === 0 && (
-							<option value="">No sets available</option>
-						)}
-						{sets.map((set) => (
-							<option key={set.id} value={set.id}>
-								{set.name} · {set.cardCount?.official ?? set.cardCount?.total ?? 0}
-							</option>
-						))}
-					</select>
-				</label>
 			</div>
 
 			{selectedSet && (
 				<div className={styles.setSummary}>
+					<button
+						className={styles.backToSets}
+						type="button"
+						onClick={onBackToSets}>
+						← All expansions
+					</button>
 					{selectedSet.logo && (
 						<img src={`${selectedSet.logo}.webp`} alt="" loading="lazy" />
 					)}

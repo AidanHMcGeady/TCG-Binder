@@ -50,6 +50,31 @@ export async function searchTCGdexCards(query, signal, language = "en") {
 	return results;
 }
 
+export async function searchTCGdexCatalogCards(query, language, signal) {
+	const itemsPerPage = 100;
+	const results = [];
+	let page = 1;
+
+	while (true) {
+		const params = new URLSearchParams({
+			name: query,
+			"pagination:page": String(page),
+			"pagination:itemsPerPage": String(itemsPerPage),
+		});
+		const pageResults = await requestTCGdex(
+			`cards?${params}`,
+			language,
+			signal,
+		);
+		if (!Array.isArray(pageResults))
+			throw new Error("TCGdex returned an unexpected response.");
+
+		results.push(...pageResults);
+		if (pageResults.length < itemsPerPage) return results;
+		page += 1;
+	}
+}
+
 export async function getTCGdexCard(id, language = "en") {
 	const details = await getTCGdexCardDetails(id, language);
 	return createTCGdexCard(details, undefined, language);
@@ -71,6 +96,7 @@ export function getTCGdexVariantOptions(details) {
 		? details.variants_detailed
 		: [];
 	if (detailedVariants.length > 0) {
+		const variantKeys = new Set();
 		return detailedVariants.map((variant, index) => {
 			const stamp = Array.isArray(variant.stamp)
 				? variant.stamp
@@ -92,12 +118,21 @@ export function getTCGdexVariantOptions(details) {
 					? formatVariantLabel(variant.size)
 					: "",
 			].filter(Boolean);
+			const baseKey =
+				variant.variantId && variant.variantId !== "generated"
+					? variant.variantId
+					: `${variant.type || "variant"}-${variant.subtype || "standard"}-${stamp.join("-") || "none"}-${variant.size || "standard"}-${index}`;
+			let key = baseKey;
+			let suffix = 1;
+			while (variantKeys.has(key)) {
+				key = `${baseKey}-${suffix}`;
+				suffix += 1;
+			}
+			variantKeys.add(key);
 
 			return {
 				...variant,
-				key:
-					variant.variantId ||
-					`${variant.type || "variant"}-${variant.subtype || "standard"}-${stamp.join("-") || "none"}-${index}`,
+				key,
 				label: labelParts.join(" · ") || "Standard",
 			};
 		});
