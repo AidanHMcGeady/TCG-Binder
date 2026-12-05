@@ -1,8 +1,10 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+	createTCGdexCard,
+	getTCGdexCardDetails,
 	fetchTCGdexSetCards,
 	fetchTCGdexSets,
-	getTCGdexCard,
+	getTCGdexVariantOptions,
 } from "../../services/tcgdex";
 import { tcgdexLanguages } from "../../data/tcgdexLanguages";
 import styles from "./ExplorePage.module.css";
@@ -13,6 +15,48 @@ const games = [
 	{ id: "tcg", name: "Pokémon TCG" },
 	{ id: "pocket", name: "Pokémon TCG Pocket" },
 ];
+
+const getVariantEntryId = (cardId, variant) => `${cardId}::${variant.key}`;
+
+const getVariantAppearance = (variant) => {
+	const type = (variant.type || "").toLowerCase();
+	const subtype = (variant.subtype || "").toLowerCase();
+	const stamps = Array.isArray(variant.stamp)
+		? variant.stamp
+		: variant.stamp
+			? [variant.stamp]
+			: [];
+	const isReverseHolo = type.includes("reverse");
+	const isHolo = type === "holo" || type.includes("holo");
+	const isShadowless = subtype.includes("shadowless");
+	const isFirstEdition = stamps.some(
+		(stamp) =>
+			stamp.toLowerCase().includes("1st") ||
+			stamp.toLowerCase().includes("first-edition"),
+	);
+	const decal = isFirstEdition
+		? "1ST ED."
+		: isShadowless
+			? "SHADOWLESS"
+			: isReverseHolo
+				? "REV HOLO"
+				: isHolo
+					? "HOLO"
+					: type === "normal" && (!subtype || subtype === "unlimited")
+						? ""
+						: "ALT PRINT";
+
+	return {
+		foilClass: isReverseHolo
+			? styles.reverseFoil
+			: isHolo
+				? styles.holoFoil
+				: "",
+		shadowlessClass: isShadowless ? styles.shadowlessVisual : "",
+		decal,
+		firstEditionClass: isFirstEdition ? styles.firstEditionDecal : "",
+	};
+};
 
 export default function ExplorePage({
 	collectionCards,
@@ -28,7 +72,9 @@ export default function ExplorePage({
 	const [cardsStatus, setCardsStatus] = useState("idle");
 	const [query, setQuery] = useState("");
 	const [destination, setDestination] = useState("collection");
-	const [selectedIds, setSelectedIds] = useState([]);
+	const [variantData, setVariantData] = useState({});
+	const [selectedVariantIds, setSelectedVariantIds] = useState([]);
+	const variantRequests = useRef(new Map());
 	const [page, setPage] = useState(0);
 	const [error, setError] = useState("");
 	const [addError, setAddError] = useState("");
@@ -41,7 +87,8 @@ export default function ExplorePage({
 		setSets([]);
 		setSelectedSetId("");
 		setSetCards([]);
-		setSelectedIds([]);
+		setVariantData({});
+		setSelectedVariantIds([]);
 		setQuery("");
 		setPage(0);
 		setError("");
@@ -66,7 +113,11 @@ export default function ExplorePage({
 				}
 			});
 
-		return () => controller.abort();
+		return () => {
+			controller.abort();
+			variantRequests.current.forEach((request) => request.controller.abort());
+			variantRequests.current.clear();
+		};
 	}, [game, language]);
 
 	useEffect(() => {
@@ -79,7 +130,8 @@ export default function ExplorePage({
 		const controller = new AbortController();
 		setCardsStatus("loading");
 		setSetCards([]);
-		setSelectedIds([]);
+		setVariantData({});
+		setSelectedVariantIds([]);
 		setPage(0);
 		setError("");
 		setSuccess("");
@@ -101,7 +153,11 @@ export default function ExplorePage({
 				}
 			});
 
-		return () => controller.abort();
+		return () => {
+			controller.abort();
+			variantRequests.current.forEach((request) => request.controller.abort());
+			variantRequests.current.clear();
+		};
 	}, [selectedSetId, language]);
 
 	const availableCards =
@@ -119,54 +175,163 @@ export default function ExplorePage({
 		);
 	}, [setCards, query]);
 	const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
-	const visibleCards = filteredCards.slice(page * pageSize, (page + 1) * pageSize);
-	const selectableVisibleCards = visibleCards.filter(
-		(card) => !existingIds.has(card.id),
+	const visibleCards = useMemo(
+		() => filteredCards.slice(page * pageSize, (page + 1) * pageSize),
+		[filteredCards, page],
 	);
-	const selectedCount = selectedIds.filter((id) => !existingIds.has(id)).length;
 	const selectedSet = sets.find((set) => set.id === selectedSetId);
+	const visibleVariantEntries = useMemo(
+		() =>
+			visibleCards.flatMap((card) => {
+				const cardVariants = variantData[card.id];
+				if (cardVariants?.status !== "ready") return [];
+				return cardVariants.variants.map((variant) => ({
+					card,
+					details: cardVariants.details,
+					variant,
+					entryId: getVariantEntryId(card.id, variant),
+				}));
+			}),
+		[visibleCards, variantData],
+	);
+	const selectableVisibleVariants = visibleVariantEntries.filter(
+		(entry) => !existingIds.has(entry.entryId),
+	);
+	const allVisibleVariantsReady =
+		visibleCards.length > 0 &&
+		visibleCards.every((card) => variantData[card.id]?.status === "ready");
 	const allVisibleSelected =
-		selectableVisibleCards.length > 0 &&
-		selectableVisibleCards.every((card) => selectedIds.includes(card.id));
-
-	const toggleSelected = (id) => {
-		setSelectedIds((current) =>
-			current.includes(id)
-				? current.filter((selectedId) => selectedId !== id)
-				: [...current, id],
+		selectableVisibleVariants.length > 0 &&
+		selectableVisibleVariants.every((entry) =>
+			selectedVariantIds.includes(entry.entryId),
 		);
-		setSuccess("");
-		setAddError("");
+	const selectedCards = useMemo(
+		() =>
+			setCards.flatMap((card) => {
+				const cardVariants = variantData[card.id];
+				if (cardVariants?.status !== "ready") return [];
+				return cardVariants.variants
+					.filter((variant) => {
+						const entryId = getVariantEntryId(card.id, variant);
+						return (
+							selectedVariantIds.includes(entryId) &&
+							!existingIds.has(entryId)
+						);
+					})
+					.map((variant) => ({
+						details: cardVariants.details,
+						variant,
+					}));
+			}),
+		[setCards, variantData, selectedVariantIds, existingIds],
+	);
+	const selectedCount = selectedCards.length;
+
+	const clearVariantSelections = () => {
+		variantRequests.current.forEach((request) => request.controller.abort());
+		variantRequests.current.clear();
+		setVariantData({});
+		setSelectedVariantIds([]);
 	};
+
+	const loadCardVariants = (card) => {
+		if (variantData[card.id]?.status === "ready")
+			return Promise.resolve();
+		const existingRequest = variantRequests.current.get(card.id);
+		if (existingRequest) return existingRequest.promise;
+
+		const controller = new AbortController();
+		setVariantData((current) => ({
+			...current,
+			[card.id]: { status: "loading" },
+		}));
+		const promise = getTCGdexCardDetails(card.id, language, controller.signal)
+			.then((details) => {
+				if (controller.signal.aborted) return;
+				const variants = getTCGdexVariantOptions(details);
+				setVariantData((current) => ({
+					...current,
+					[card.id]: { status: "ready", details, variants },
+				}));
+			})
+			.catch((requestError) => {
+				if (!controller.signal.aborted) {
+					setVariantData((current) => ({
+						...current,
+						[card.id]: {
+							status: "error",
+							message:
+								requestError instanceof Error
+									? requestError.message
+									: "Could not load print variants.",
+						},
+					}));
+				}
+			})
+			.finally(() => {
+				if (
+					variantRequests.current.get(card.id)?.controller === controller
+				)
+					variantRequests.current.delete(card.id);
+			});
+		variantRequests.current.set(card.id, { controller, promise });
+		return promise;
+	};
+
+	useEffect(() => {
+		if (cardsStatus !== "ready") return undefined;
+		let cancelled = false;
+		const loadVisibleVariants = async () => {
+			for (let index = 0; index < visibleCards.length; index += 6) {
+				await Promise.all(
+					visibleCards
+						.slice(index, index + 6)
+						.map((card) => loadCardVariants(card)),
+				);
+				if (cancelled) return;
+			}
+		};
+		loadVisibleVariants();
+
+		return () => {
+			cancelled = true;
+			visibleCards.forEach((card) => {
+				const request = variantRequests.current.get(card.id);
+				if (request) {
+					request.controller.abort();
+					variantRequests.current.delete(card.id);
+				}
+			});
+		};
+	}, [cardsStatus, visibleCards, language, selectedSetId]);
 
 	const toggleVisibleCards = () => {
-		const visibleIds = selectableVisibleCards.map((card) => card.id);
-		setSelectedIds((current) =>
-			allVisibleSelected
-				? current.filter((id) => !visibleIds.includes(id))
-				: [...new Set([...current, ...visibleIds])],
-		);
-		setSuccess("");
-		setAddError("");
+		const visibleIds = selectableVisibleVariants.map((entry) => entry.entryId);
+		if (allVisibleSelected) {
+			setSelectedVariantIds((current) =>
+				current.filter((id) => !visibleIds.includes(id)),
+			);
+		} else {
+			setSelectedVariantIds((current) => [
+				...new Set([...current, ...visibleIds]),
+			]);
+		}
 	};
 
-	const addSelectedCards = async () => {
-		const selectedCards = setCards.filter(
-			(card) => selectedIds.includes(card.id) && !existingIds.has(card.id),
-		);
-		if (selectedCards.length === 0) return;
+	const addSelectedCards = () => {
+		if (selectedCount === 0) return;
 
 		setIsAdding(true);
 		setAddError("");
 		setSuccess("");
 		try {
-			const details = await Promise.all(
-				selectedCards.map((card) => getTCGdexCard(card.id, language)),
+			const cards = selectedCards.map(({ details, variant }) =>
+				createTCGdexCard(details, variant),
 			);
-			onAddCards(destination, details);
-			setSelectedIds([]);
+			onAddCards(destination, cards);
+			setSelectedVariantIds([]);
 			setSuccess(
-				`Added ${details.length} ${details.length === 1 ? "card" : "cards"} to your ${destination}.`,
+				`Added ${cards.length} ${cards.length === 1 ? "card" : "cards"} to your ${destination}.`,
 			);
 		} catch (requestError) {
 			setAddError(
@@ -191,7 +356,7 @@ export default function ExplorePage({
 						Find your next card<span>.</span>
 					</h1>
 					<p className={styles.intro}>
-						Browse games, sets, and languages, then add a handful at once.
+						Browse sets and languages. Each available print version is its own card.
 					</p>
 				</div>
 			</div>
@@ -232,7 +397,7 @@ export default function ExplorePage({
 						value={selectedSetId}
 						onChange={(event) => {
 							setSelectedSetId(event.target.value);
-							setSelectedIds([]);
+							clearVariantSelections();
 							setAddError("");
 							setSuccess("");
 						}}
@@ -270,7 +435,7 @@ export default function ExplorePage({
 							value={destination}
 							onChange={(event) => {
 								setDestination(event.target.value);
-								setSelectedIds([]);
+								setSelectedVariantIds([]);
 								setSuccess("");
 								setAddError("");
 							}}>
@@ -284,7 +449,7 @@ export default function ExplorePage({
 			<div className={styles.cardToolbar}>
 				<div className={styles.cardCount}>
 					<strong>{filteredCards.length}</strong>
-					<span>{query ? "matching cards" : "cards available"}</span>
+					<span>{query ? "matching card names" : "card names in set"}</span>
 				</div>
 				<label className={styles.search}>
 					<span aria-hidden="true">⌕</span>
@@ -307,12 +472,16 @@ export default function ExplorePage({
 						type="checkbox"
 						checked={allVisibleSelected}
 						onChange={toggleVisibleCards}
-						disabled={selectableVisibleCards.length === 0 || isAdding}
+						disabled={
+							!allVisibleVariantsReady ||
+							selectableVisibleVariants.length === 0 ||
+							isAdding
+						}
 					/>
 					Select visible
 				</label>
 				<div className={styles.addActions}>
-					<span>{selectedCount} selected</span>
+					<span>{selectedVariantIds.length} selected</span>
 					<button
 						className={ui.addButton}
 						onClick={addSelectedCards}
@@ -336,37 +505,94 @@ export default function ExplorePage({
 			{cardsStatus === "ready" && visibleCards.length > 0 && (
 				<>
 					<div className={styles.cardGrid}>
-						{visibleCards.map((card) => {
-							const alreadyAdded = existingIds.has(card.id);
-							const selected = selectedIds.includes(card.id);
-							return (
-								<label
-									className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
-									key={card.id}>
-									<input
-										type="checkbox"
-										checked={selected}
-										disabled={alreadyAdded || isAdding}
-										onChange={() => toggleSelected(card.id)}
-										aria-label={`Select ${card.name}`}
-									/>
-									{card.image ? (
-										<img
-											className={styles.cardImage}
-											src={`${card.image}/low.webp`}
-											alt=""
-											loading="lazy"
-										/>
-									) : (
-										<span className={styles.cardImagePlaceholder}>✧</span>
-									)}
-									<span className={styles.cardInfo}>
+						{visibleCards.flatMap((card) => {
+							const cardVariants = variantData[card.id];
+							if (cardVariants?.status === "error") {
+								return [
+									<div className={styles.variantLoadingCard} key={card.id}>
 										<strong>{card.name}</strong>
-										<span>#{card.localId}</span>
-										{alreadyAdded && <span className={styles.addedLabel}>Added</span>}
-									</span>
-								</label>
-							);
+										<span>{cardVariants.message}</span>
+										<button
+											type="button"
+											onClick={() => loadCardVariants(card)}>
+											Retry
+										</button>
+									</div>,
+								];
+							}
+							if (cardVariants?.status !== "ready") {
+								return [
+									<div className={styles.variantLoadingCard} key={card.id}>
+										<strong>{card.name}</strong>
+										<span>Loading print variants…</span>
+									</div>,
+								];
+							}
+
+							return cardVariants.variants.map((variant) => {
+								const entryId = getVariantEntryId(card.id, variant);
+								const alreadyAdded = existingIds.has(entryId);
+								const selected = selectedVariantIds.includes(entryId);
+								const image = card.image || cardVariants.details.image;
+								const appearance = getVariantAppearance(variant);
+								return (
+									<label
+										className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
+										key={entryId}>
+										<input
+											type="checkbox"
+											checked={selected}
+											disabled={alreadyAdded || isAdding}
+											onChange={() => {
+												setSelectedVariantIds((current) =>
+													selected
+														? current.filter((id) => id !== entryId)
+														: [...current, entryId],
+												);
+												setSuccess("");
+												setAddError("");
+											}}
+											aria-label={`Select ${card.name}, ${variant.label}`}
+										/>
+										<span
+											className={`${styles.cardVisual} ${appearance.shadowlessClass}`}>
+											{image ? (
+												<img
+													className={styles.cardImage}
+													src={`${image}/low.webp`}
+													alt=""
+													loading="lazy"
+												/>
+											) : (
+												<span className={styles.cardImagePlaceholder}>✧</span>
+											)}
+											{appearance.foilClass && (
+												<span
+													className={`${styles.foilOverlay} ${appearance.foilClass}`}
+													aria-hidden="true"
+												/>
+											)}
+											{appearance.decal && (
+												<span
+													className={`${styles.variantDecal} ${appearance.firstEditionClass}`}
+													aria-hidden="true">
+													{appearance.decal}
+												</span>
+											)}
+										</span>
+										<span className={styles.cardInfo}>
+											<strong>{card.name}</strong>
+											<span>#{card.localId}</span>
+											<span className={styles.cardVariantLabel}>
+												{variant.label}
+											</span>
+											{alreadyAdded && (
+												<span className={styles.addedLabel}>Added</span>
+											)}
+										</span>
+									</label>
+								);
+							});
 						})}
 					</div>
 					{pageCount > 1 && (

@@ -53,7 +53,7 @@ export default function TCGdexSearchModal({
 	}, [query]);
 
 	const addCard = async (result) => {
-		if (cards.some((card) => card.id === result.id)) {
+		if (cards.some((card) => (card.tcgdexId || card.id) === result.id)) {
 			setError(`This card is already in your ${targetLabel}.`);
 			return;
 		}
@@ -126,7 +126,9 @@ export default function TCGdexSearchModal({
 						</p>
 					)}
 					{results.map((result) => {
-						const inBinder = cards.some((card) => card.id === result.id);
+						const inBinder = cards.some(
+							(card) => (card.tcgdexId || card.id) === result.id,
+						);
 						return (
 							<div className={styles.result} key={result.id}>
 								{result.image ? (

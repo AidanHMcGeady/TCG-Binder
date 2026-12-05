@@ -30,7 +30,10 @@ export default function Card({ card, onSelect }) {
 					<button className={styles.cardName} onClick={() => onSelect(card)}>
 						{card.name}
 					</button>
-					<p>{card.set}</p>
+					<p>
+						{card.set}
+						{card.variant?.label ? ` · ${card.variant.label}` : ""}
+					</p>
 				</div>
 			</div>
 			<div className={styles.cardFooter}>

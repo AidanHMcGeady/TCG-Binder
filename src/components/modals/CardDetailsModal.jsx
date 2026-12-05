@@ -45,7 +45,10 @@ export default function CardDetailsModal({ card, onClose }) {
 					{card.name}
 					<span>.</span>
 				</h2>
-				<p className={ui.modalCopy}>{card.set}</p>
+				<p className={ui.modalCopy}>
+					{card.set}
+					{card.variant?.label ? ` · ${card.variant.label}` : ""}
+				</p>
 				<div className={styles.detailValue}>
 					<span>Estimated value</span>
 					<strong>

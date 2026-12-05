@@ -50,20 +50,90 @@ export async function searchTCGdexCards(query, signal, language = "en") {
 }
 
 export async function getTCGdexCard(id, language = "en") {
+	const details = await getTCGdexCardDetails(id, language);
+	return createTCGdexCard(details);
+}
+
+export async function getTCGdexCardDetails(id, language = "en", signal) {
 	const details = await requestTCGdex(
 		`cards/${encodeURIComponent(id)}`,
 		language,
+		signal,
 	);
 	if (!details.id || !details.name)
 		throw new Error("TCGdex returned incomplete card details.");
-	return cardFromTCGdex(details);
+	return details;
 }
 
-function cardFromTCGdex(details) {
+export function getTCGdexVariantOptions(details) {
+	const detailedVariants = Array.isArray(details.variants_detailed)
+		? details.variants_detailed
+		: [];
+	if (detailedVariants.length > 0) {
+		return detailedVariants.map((variant, index) => {
+			const stamp = Array.isArray(variant.stamp)
+				? variant.stamp
+				: variant.stamp
+					? [variant.stamp]
+					: [];
+			const typeLabels = {
+				normal: "Normal",
+				holo: "Holo",
+				reverse: "Rev holo",
+				"reverse-holo": "Rev holo",
+				"reverse holo": "Rev holo",
+			};
+			const labelParts = [
+				typeLabels[variant.type] || formatVariantLabel(variant.type),
+				variant.subtype && formatVariantLabel(variant.subtype),
+				...stamp.map(formatVariantLabel),
+				variant.size && variant.size !== "standard"
+					? formatVariantLabel(variant.size)
+					: "",
+			].filter(Boolean);
+
+			return {
+				...variant,
+				key:
+					variant.variantId ||
+					`${variant.type || "variant"}-${variant.subtype || "standard"}-${stamp.join("-") || "none"}-${index}`,
+				label: labelParts.join(" · ") || "Standard",
+			};
+		});
+	}
+
+	const availableVariants = Object.entries(details.variants || {})
+		.filter(([, available]) => available)
+		.map(([type]) => ({
+			type,
+			key: type,
+			label:
+				({
+					normal: "Normal",
+					holo: "Holo",
+					reverse: "Rev holo",
+					"reverse-holo": "Rev holo",
+					"reverse holo": "Rev holo",
+				})[type] || formatVariantLabel(type),
+		}));
+
+	return availableVariants.length > 0
+		? availableVariants
+		: [{ key: "standard", type: "normal", label: "Standard" }];
+}
+
+function formatVariantLabel(value = "") {
+	return value
+		.replace(/[-_]/g, " ")
+		.replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+export function createTCGdexCard(details, variant) {
 	const setName = details.set?.name || "Unknown set";
 	const cardCount = details.set?.cardCount?.official;
 	return {
-		id: details.id,
+		id: variant ? `${details.id}::${variant.key}` : details.id,
+		tcgdexId: details.id,
 		name: details.name,
 		kind:
 			details.category === "Pokemon" ? "Pokémon" : details.category || "Card",
@@ -74,5 +144,13 @@ function cardFromTCGdex(details) {
 		image: details.image ? `${details.image}/low.webp` : "",
 		color: "lilac",
 		symbol: "✧",
+		variant: variant
+			? {
+					id: variant.variantId || variant.key,
+					label: variant.label,
+					type: variant.type,
+					subtype: variant.subtype,
+				}
+			: null,
 	};
 }
