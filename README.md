@@ -1,8 +1,8 @@
 # TCG Binder
 
-A lightweight React starter for a trading card collection binder. Browse the sample collection, search by card or set, filter by card type or favorites, and sort by name. Use **Add a card** to search and import real Pokémon card details and images from the [TCGdex REST API](https://tcgdex.dev/rest/cards).
+A lightweight React trading card collection binder. Browse and filter your collection, arrange cards in a paginated 9-pocket binder, and keep a separate watchlist. Explore Pokémon TCG and Pokémon TCG Pocket sets in multiple languages, then select and add multiple cards to your collection or watchlist at once. Search the [TCGdex REST API](https://tcgdex.dev/rest/cards) to add real Pokémon card details and images.
 
-TCGdex searches are made directly from the browser against `https://api.tcgdex.net/v2/en`; no API key is required. Imported card data is held in the page state and is not persisted between reloads.
+TCGdex requests are made directly from the browser against `https://api.tcgdex.net/v2`; no API key is required. Imported card data is held in the page state and is not persisted between reloads.
 
 ## Run locally
 

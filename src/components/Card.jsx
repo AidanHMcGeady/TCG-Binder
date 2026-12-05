@@ -2,7 +2,7 @@ import React from "react";
 import artStyles from "./CardArt.module.css";
 import styles from "./Card.module.css";
 
-export default function Card({ card, onFavorite, onSelect }) {
+export default function Card({ card, onSelect }) {
 	const rarityModifier =
 		styles[`rarity-${card.rarity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`];
 
@@ -32,17 +32,6 @@ export default function Card({ card, onFavorite, onSelect }) {
 					</button>
 					<p>{card.set}</p>
 				</div>
-				<button
-					className={`${styles.favoriteButton} ${card.favorite ? styles.isFavorite : ""}`}
-					onClick={() => onFavorite(card.id)}
-					aria-label={
-						card.favorite
-							? `Remove ${card.name} from favorites`
-							: `Add ${card.name} to favorites`
-					}
-					aria-pressed={card.favorite}>
-					{card.favorite ? "♥" : "♡"}
-				</button>
 			</div>
 			<div className={styles.cardFooter}>
 				<span className={`${styles.rarity} ${rarityModifier || ""}`}>

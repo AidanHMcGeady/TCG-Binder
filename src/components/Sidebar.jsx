@@ -2,7 +2,24 @@ import React from "react";
 
 import styles from "./Sidebar.module.css";
 
-export default function Sidebar({ cardCount, onShowFavorites }) {
+export default function Sidebar({
+	currentPage,
+	cardCount,
+	watchlistCount,
+	onNavigate,
+}) {
+	const pages = [
+		{ id: "collection", label: "Collection", icon: "▦", count: cardCount },
+		{ id: "binder", label: "Binder", icon: "▤" },
+		{
+			id: "watchlist",
+			label: "Watchlist",
+			icon: "◷",
+			count: watchlistCount,
+		},
+		{ id: "explore", label: "Explore", icon: "⌕" },
+	];
+
 	return (
 		<aside className={styles.sidebar}>
 			<a className={styles.brand} href="#" aria-label="Binder home">
@@ -15,18 +32,23 @@ export default function Sidebar({ cardCount, onShowFavorites }) {
 			</a>
 			<div className={styles.sidebarLabel}>LIBRARY</div>
 			<nav className={styles.sideNav} aria-label="Main navigation">
-				<a
-					className={`${styles.sideLink} ${styles.selected}`}
-					href="#collection">
-					<span className={styles.navIcon}>▦</span>Collection
-					<span className={styles.navCount}>{cardCount}</span>
-				</a>
-				<a
-					className={styles.sideLink}
-					href="#collection"
-					onClick={onShowFavorites}>
-					<span className={styles.navIcon}>♡</span>Favorites
-				</a>
+				{pages.map((item) => (
+					<a
+						key={item.id}
+						className={`${styles.sideLink} ${currentPage === item.id ? styles.selected : ""}`}
+						href={`#${item.id}`}
+						aria-current={currentPage === item.id ? "page" : undefined}
+						onClick={(event) => {
+							event.preventDefault();
+							onNavigate(item.id);
+						}}>
+						<span className={styles.navIcon}>{item.icon}</span>
+						{item.label}
+						{item.count != null && (
+							<span className={styles.navCount}>{item.count}</span>
+						)}
+					</a>
+				))}
 			</nav>
 			<div className={`${styles.sidebarLabel} ${styles.setsLabel}`}>
 				YOUR SETS

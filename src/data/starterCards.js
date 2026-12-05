@@ -9,7 +9,6 @@ export const starterCards = [
 		price: 18.5,
 		color: "forest",
 		symbol: "✳",
-		favorite: true,
 	},
 	{
 		id: 2,
@@ -21,7 +20,6 @@ export const starterCards = [
 		price: 7.25,
 		color: "sun",
 		symbol: "☼",
-		favorite: false,
 	},
 	{
 		id: 3,
@@ -33,7 +31,6 @@ export const starterCards = [
 		price: 3.8,
 		color: "ocean",
 		symbol: "≈",
-		favorite: true,
 	},
 	{
 		id: 4,
@@ -45,7 +42,6 @@ export const starterCards = [
 		price: 24,
 		color: "ember",
 		symbol: "✦",
-		favorite: false,
 	},
 	{
 		id: 5,
@@ -57,7 +53,6 @@ export const starterCards = [
 		price: 5.4,
 		color: "moss",
 		symbol: "❋",
-		favorite: false,
 	},
 	{
 		id: 6,
@@ -69,7 +64,6 @@ export const starterCards = [
 		price: 2.15,
 		color: "moon",
 		symbol: "☾",
-		favorite: false,
 	},
 	{
 		id: 7,
@@ -81,7 +75,6 @@ export const starterCards = [
 		price: 11.6,
 		color: "sky",
 		symbol: "⌁",
-		favorite: true,
 	},
 	{
 		id: 8,
@@ -93,6 +86,5 @@ export const starterCards = [
 		price: 0.75,
 		color: "lilac",
 		symbol: "✧",
-		favorite: false,
 	},
 ];

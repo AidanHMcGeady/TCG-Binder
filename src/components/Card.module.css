@@ -38,20 +38,6 @@
 	white-space: nowrap;
 }
 
-.favoriteButton {
-	background: transparent;
-	border: 0;
-	color: #b9bcb4;
-	font-size: 15px;
-	line-height: 1;
-	margin: -2px -3px 0 4px;
-	padding: 2px;
-}
-
-.isFavorite {
-	color: #b57963;
-}
-
 .cardFooter {
 	align-items: center;
 	display: flex;

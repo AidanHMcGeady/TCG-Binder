@@ -49,16 +49,6 @@
 	margin: 0 0 22px;
 }
 
-.modalSubmit {
-	margin-top: 19px;
-	width: 100%;
-}
-
-.modalSubmit > span {
-	font-size: 14px;
-	margin-left: auto;
-}
-
 .formError {
 	color: #a24f44;
 	font-size: 9px;

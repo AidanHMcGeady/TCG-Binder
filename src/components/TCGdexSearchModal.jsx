@@ -4,12 +4,18 @@ import modalStyles from "./Modal.module.css";
 import styles from "./TCGdexSearchModal.module.css";
 import ui from "../styles/ui.module.css";
 
-export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
+export default function TCGdexSearchModal({
+	cards,
+	target,
+	onAddCard,
+	onClose,
+}) {
 	const [query, setQuery] = useState("");
 	const [results, setResults] = useState([]);
 	const [status, setStatus] = useState("idle");
 	const [error, setError] = useState("");
 	const [addingCardId, setAddingCardId] = useState(null);
+	const targetLabel = target === "watchlist" ? "watchlist" : "collection";
 
 	useEffect(() => {
 		const search = query.trim();
@@ -48,7 +54,7 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 
 	const addCard = async (result) => {
 		if (cards.some((card) => card.id === result.id)) {
-			setError("This card is already in your binder.");
+			setError(`This card is already in your ${targetLabel}.`);
 			return;
 		}
 
@@ -94,7 +100,7 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 					Find a card<span>.</span>
 				</h2>
 				<p className={ui.modalCopy}>
-					Search Pokémon TCG cards and add one to your binder.
+					Search Pokémon TCG cards and add one to your {targetLabel}.
 				</p>
 				<label className={styles.search}>
 					<span aria-hidden="true">⌕</span>
@@ -143,10 +149,10 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 									onClick={() => addCard(result)}
 									disabled={inBinder || addingCardId !== null}>
 									{inBinder
-										? "In binder"
+										? `In ${targetLabel}`
 										: addingCardId === result.id
 											? "Adding…"
-											: "＋ Add"}
+											: `＋ Add to ${targetLabel}`}
 								</button>
 							</div>
 						);

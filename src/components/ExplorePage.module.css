@@ -1,0 +1,515 @@
+.page {
+	margin: 0 auto;
+	max-width: 1130px;
+	padding: 51px 57px 40px;
+}
+
+.header {
+	align-items: flex-end;
+	display: flex;
+	justify-content: space-between;
+}
+
+.heading {
+	color: #2d4034;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: clamp(36px, 4vw, 49px);
+	font-weight: 500;
+	letter-spacing: -1.6px;
+	line-height: 1.08;
+	margin: 15px 0 9px;
+}
+
+.heading > span {
+	color: #b57e5a;
+}
+
+.intro {
+	color: #8a8e84;
+	font-size: 11px;
+	margin: 0;
+}
+
+.exploreControls {
+	align-items: end;
+	background: #fbfbf8;
+	border: 1px solid #e8e9e3;
+	border-radius: 7px;
+	display: grid;
+	gap: 18px;
+	grid-template-columns: minmax(240px, 1fr) minmax(130px, 0.6fr) minmax(220px, 1fr);
+	margin-top: 30px;
+	padding: 17px;
+}
+
+.gameField,
+.selectField {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.fieldLabel {
+	color: #91968c;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 1px;
+}
+
+.gameOptions {
+	background: #f0f1eb;
+	border-radius: 5px;
+	display: flex;
+	gap: 3px;
+	padding: 3px;
+}
+
+.gameOption {
+	background: transparent;
+	border: 0;
+	border-radius: 4px;
+	color: #7d8479;
+	cursor: pointer;
+	flex: 1;
+	font-size: 10px;
+	min-height: 33px;
+	padding: 5px 9px;
+}
+
+.gameOption.active {
+	background: #fff;
+	box-shadow: 0 1px 3px #25332812;
+	color: #384b3d;
+	font-weight: 600;
+}
+
+.selectField select,
+.destination select {
+	appearance: none;
+	background: #fff;
+	background-image: linear-gradient(45deg, transparent 50%, #858b81 50%),
+		linear-gradient(135deg, #858b81 50%, transparent 50%);
+	background-position:
+		calc(100% - 13px) 15px,
+		calc(100% - 9px) 15px;
+	background-repeat: no-repeat;
+	background-size: 4px 4px;
+	border: 1px solid #e5e7e0;
+	border-radius: 4px;
+	color: #51594f;
+	font: inherit;
+	font-size: 10px;
+	height: 36px;
+	min-width: 0;
+	padding: 0 25px 0 9px;
+	width: 100%;
+}
+
+.selectField select:disabled {
+	background-color: #f4f4f1;
+	color: #999d94;
+}
+
+.setSummary {
+	align-items: center;
+	border-bottom: 1px solid #e8e9e3;
+	display: flex;
+	gap: 13px;
+	min-height: 76px;
+	padding: 13px 2px;
+}
+
+.setSummary > img {
+	height: auto;
+	max-height: 33px;
+	max-width: 72px;
+	object-fit: contain;
+	width: auto;
+}
+
+.setSummary h2 {
+	color: #39483c;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 17px;
+	font-weight: 500;
+	margin: 0 0 4px;
+}
+
+.setSummary p {
+	color: #94988f;
+	font-size: 9px;
+	margin: 0;
+}
+
+.destination {
+	align-items: center;
+	display: flex;
+	gap: 9px;
+	margin-left: auto;
+}
+
+.destination label {
+	color: #92978d;
+	font-size: 8px;
+	font-weight: 700;
+	letter-spacing: 0.8px;
+}
+
+.destination select {
+	height: 32px;
+	width: 130px;
+}
+
+.cardToolbar {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 21px;
+}
+
+.cardCount {
+	align-items: baseline;
+	display: flex;
+	gap: 6px;
+}
+
+.cardCount strong {
+	color: #39483c;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 19px;
+	font-weight: 500;
+}
+
+.cardCount span {
+	color: #989c93;
+	font-size: 9px;
+}
+
+.search {
+	align-items: center;
+	border: 1px solid #e8e8e2;
+	border-radius: 5px;
+	color: #92978d;
+	display: flex;
+	height: 33px;
+	padding: 0 9px;
+	width: 225px;
+}
+
+.search > span {
+	font-size: 18px;
+	margin-right: 7px;
+	transform: rotate(-20deg);
+}
+
+.search input {
+	background: transparent;
+	border: 0;
+	color: #4a5149;
+	font-size: 9px;
+	min-width: 0;
+	outline: 0;
+	width: 100%;
+}
+
+.search input::placeholder {
+	color: #a4a79f;
+}
+
+.bulkActions {
+	align-items: center;
+	background: #f8f8f4;
+	border: 1px solid #ecece6;
+	border-radius: 5px;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 15px;
+	min-height: 46px;
+	padding: 6px 10px;
+}
+
+.selectVisible {
+	align-items: center;
+	color: #747c71;
+	display: flex;
+	font-size: 9px;
+	gap: 7px;
+}
+
+.selectVisible input,
+.cardOption input {
+	accent-color: #617c62;
+	cursor: pointer;
+	height: 13px;
+	margin: 0;
+	width: 13px;
+}
+
+.addActions {
+	align-items: center;
+	display: flex;
+	gap: 12px;
+}
+
+.addActions > span {
+	color: #8f948b;
+	font-size: 9px;
+}
+
+.addActions button {
+	font-size: 9px;
+	min-height: 31px;
+	padding: 0 11px;
+}
+
+.status,
+.error,
+.success {
+	border-radius: 4px;
+	font-size: 10px;
+	margin: 13px 0;
+	padding: 10px 12px;
+}
+
+.status {
+	background: #f5f6f1;
+	color: #7f877c;
+}
+
+.error {
+	background: #fbefeb;
+	color: #984e3e;
+}
+
+.success {
+	background: #eef5eb;
+	color: #4e704d;
+}
+
+.cardGrid {
+	display: grid;
+	gap: 10px;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	margin-top: 14px;
+}
+
+.cardOption {
+	align-items: center;
+	background: #fff;
+	border: 1px solid #e8e9e3;
+	border-radius: 5px;
+	cursor: pointer;
+	display: flex;
+	gap: 10px;
+	min-height: 82px;
+	min-width: 0;
+	padding: 8px;
+	position: relative;
+	transition:
+		border-color 120ms ease,
+		background 120ms ease;
+}
+
+.cardOption:hover {
+	border-color: #bdc9b8;
+}
+
+.cardSelected {
+	background: #f5f8f2;
+	border-color: #91a889;
+}
+
+.cardAdded {
+	background: #f8f8f5;
+	cursor: default;
+	opacity: 0.68;
+}
+
+.cardOption input {
+	align-self: flex-start;
+	flex: 0 0 auto;
+	margin-top: 3px;
+}
+
+.cardImage,
+.cardImagePlaceholder {
+	background: #f2f2ed;
+	border-radius: 3px;
+	flex: 0 0 42px;
+	height: 59px;
+	object-fit: contain;
+}
+
+.cardImagePlaceholder {
+	align-items: center;
+	color: #b9c1b2;
+	display: flex;
+	font-size: 23px;
+	justify-content: center;
+}
+
+.cardInfo {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.cardInfo strong {
+	color: #455146;
+	font-size: 9px;
+	font-weight: 600;
+	line-height: 1.4;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.cardInfo > span {
+	color: #9a9e95;
+	font-size: 8px;
+	margin-top: 3px;
+}
+
+.cardInfo .addedLabel {
+	color: #718b6d;
+	font-size: 7px;
+	font-weight: 700;
+	letter-spacing: 0.5px;
+	text-transform: uppercase;
+}
+
+.pagination {
+	align-items: center;
+	color: #858b81;
+	display: flex;
+	font-size: 9px;
+	gap: 12px;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+.pagination button {
+	background: #fff;
+	border: 1px solid #e5e7e0;
+	border-radius: 4px;
+	color: #667263;
+	cursor: pointer;
+	font: inherit;
+	padding: 7px 10px;
+}
+
+.pagination button:disabled {
+	color: #b5b8b0;
+	cursor: default;
+}
+
+.emptyState {
+	align-items: center;
+	color: #91968d;
+	display: flex;
+	flex-direction: column;
+	padding: 45px 15px;
+	text-align: center;
+}
+
+.emptyState > span {
+	font-size: 25px;
+}
+
+.emptyState h2 {
+	color: #455146;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 18px;
+	font-weight: 500;
+	margin: 10px 0 3px;
+}
+
+.emptyState p {
+	font-size: 10px;
+	margin: 0;
+}
+
+@media (max-width: 1000px) {
+	.page {
+		padding-left: 35px;
+		padding-right: 35px;
+	}
+
+	.cardGrid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 700px) {
+	.page {
+		padding: 34px 22px 30px;
+	}
+
+	.exploreControls {
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.gameField {
+		grid-column: 1 / -1;
+	}
+
+	.gameOptions {
+		max-width: 440px;
+	}
+
+	.cardGrid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 460px) {
+	.page {
+		padding-left: 16px;
+		padding-right: 16px;
+	}
+
+	.exploreControls {
+		gap: 13px;
+		grid-template-columns: 1fr;
+		padding: 13px;
+	}
+
+	.gameField {
+		grid-column: auto;
+	}
+
+	.setSummary {
+		flex-wrap: wrap;
+	}
+
+	.destination {
+		margin-left: 0;
+		width: 100%;
+	}
+
+	.destination select {
+		flex: 1;
+	}
+
+	.search {
+		width: 160px;
+	}
+
+	.cardGrid {
+		gap: 7px;
+		grid-template-columns: 1fr;
+	}
+
+	.cardOption {
+		min-height: 74px;
+	}
+
+	.addActions {
+		gap: 7px;
+	}
+
+	.addActions > span {
+		display: none;
+	}
+}

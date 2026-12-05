@@ -4,7 +4,7 @@ import modalStyles from "./Modal.module.css";
 import styles from "./CardDetailsModal.module.css";
 import ui from "../styles/ui.module.css";
 
-export default function CardDetailsModal({ card, onClose, onFavorite }) {
+export default function CardDetailsModal({ card, onClose }) {
 	return (
 		<div
 			className={modalStyles.backdrop}
@@ -54,11 +54,6 @@ export default function CardDetailsModal({ card, onClose, onFavorite }) {
 							: `$${Number(card.price).toFixed(2)}`}
 					</strong>
 				</div>
-				<button
-					className={`${ui.addButton} ${ui.modalSubmit}`}
-					onClick={() => onFavorite(card.id)}>
-					{card.favorite ? "♥ Remove from favorites" : "♡ Add to favorites"}
-				</button>
 			</section>
 		</div>
 	);

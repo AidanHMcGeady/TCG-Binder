@@ -12,7 +12,6 @@ export default function CollectionPage({
 	onSearchChange,
 	visibleCards,
 	onAddCard,
-	onFavorite,
 	onSelectCard,
 	onSort,
 }) {
@@ -53,16 +52,6 @@ export default function CollectionPage({
 					</strong>
 					<span className={styles.statNote}>estimated market value</span>
 				</div>
-				<div className={styles.stat}>
-					<span className={styles.statLabel}>FAVORITES</span>
-					<strong>
-						{String(cards.filter((card) => card.favorite).length).padStart(
-							2,
-							"0",
-						)}
-					</strong>
-					<span className={styles.statNote}>the ones you treasure</span>
-				</div>
 				<div className={`${styles.stat} ${styles.statDecoration}`}>
 					<span className={styles.decorationMark}>✳</span>
 					<span>
@@ -101,7 +90,6 @@ export default function CollectionPage({
 						aria-selected={activeFilter === filter}
 						className={`${styles.filterChip} ${activeFilter === filter ? styles.active : ""}`}
 						onClick={() => onFilterChange(filter)}>
-						{filter === "Favorites" && <span>♡</span>}
 						{filter}
 					</button>
 				))}
@@ -116,7 +104,6 @@ export default function CollectionPage({
 						<Card
 							key={card.id}
 							card={card}
-							onFavorite={onFavorite}
 							onSelect={onSelectCard}
 						/>
 					))}

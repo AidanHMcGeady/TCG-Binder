@@ -1,29 +1,59 @@
-const TCGDEX_API = "https://api.tcgdex.net/v2/en";
+const TCGDEX_API = "https://api.tcgdex.net/v2";
 
-export async function searchTCGdexCards(query, signal) {
+async function requestTCGdex(path, language, signal) {
+	const response = await fetch(`${TCGDEX_API}/${language}/${path}`, { signal });
+	if (!response.ok)
+		throw new Error(`TCGdex request failed (${response.status}).`);
+	return response.json();
+}
+
+export async function fetchTCGdexSets(game, language, signal) {
+	if (game === "pocket") {
+		const series = await requestTCGdex("series/tcgp", language, signal);
+		if (!Array.isArray(series.sets))
+			throw new Error("TCGdex returned an unexpected set list.");
+		return series.sets;
+	}
+
+	const [sets, pocketSeries] = await Promise.all([
+		requestTCGdex("sets", language, signal),
+		requestTCGdex("series/tcgp", language, signal),
+	]);
+	if (!Array.isArray(sets) || !Array.isArray(pocketSeries.sets))
+		throw new Error("TCGdex returned an unexpected set list.");
+
+	const pocketSetIds = new Set(pocketSeries.sets.map((set) => set.id));
+	return sets.filter((set) => !pocketSetIds.has(set.id));
+}
+
+export async function fetchTCGdexSetCards(setId, language, signal) {
+	const set = await requestTCGdex(
+		`sets/${encodeURIComponent(setId)}`,
+		language,
+		signal,
+	);
+	if (!Array.isArray(set.cards))
+		throw new Error("TCGdex returned an unexpected card list.");
+	return set;
+}
+
+export async function searchTCGdexCards(query, signal, language = "en") {
 	const params = new URLSearchParams({
 		name: query,
 		"pagination:page": "1",
 		"pagination:itemsPerPage": "12",
 	});
-	const response = await fetch(`${TCGDEX_API}/cards?${params}`, { signal });
-	if (!response.ok)
-		throw new Error(`TCGdex search failed (${response.status}).`);
-
-	const results = await response.json();
+	const results = await requestTCGdex(`cards?${params}`, language, signal);
 	if (!Array.isArray(results))
 		throw new Error("TCGdex returned an unexpected response.");
 	return results;
 }
 
-export async function getTCGdexCard(id) {
-	const response = await fetch(
-		`${TCGDEX_API}/cards/${encodeURIComponent(id)}`,
+export async function getTCGdexCard(id, language = "en") {
+	const details = await requestTCGdex(
+		`cards/${encodeURIComponent(id)}`,
+		language,
 	);
-	if (!response.ok)
-		throw new Error(`Could not load card details (${response.status}).`);
-
-	const details = await response.json();
 	if (!details.id || !details.name)
 		throw new Error("TCGdex returned incomplete card details.");
 	return cardFromTCGdex(details);
@@ -44,6 +74,5 @@ function cardFromTCGdex(details) {
 		image: details.image ? `${details.image}/low.webp` : "",
 		color: "lilac",
 		symbol: "✧",
-		favorite: false,
 	};
 }
