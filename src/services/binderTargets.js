@@ -101,6 +101,7 @@ export async function expandBinderTargetsWithVariants(
 				name: details.name || target.name,
 				image: getLowImageUrl(details.image) || getLowImageUrl(target.image),
 				setName: details.set?.name || target.setName,
+				setReleaseOrder: target.setReleaseOrder,
 				number: details.localId || target.number,
 				rarity: details.rarity || target.rarity || "",
 				variantKey: variant.key,
@@ -111,7 +112,12 @@ export async function expandBinderTargetsWithVariants(
 				variantType: variant.type || "normal",
 				variantLabel: variant.label,
 				variantCount: variants.length,
-				candidateCard: createTCGdexCard(details, variant, "en"),
+				candidateCard: createTCGdexCard(
+					details,
+					variant,
+					"en",
+					target.setReleaseOrder,
+				),
 			}));
 		},
 	);

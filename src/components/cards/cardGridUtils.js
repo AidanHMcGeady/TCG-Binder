@@ -37,6 +37,19 @@ export const binderSortOptions = [
 	},
 ];
 
+function compareByExpansionRelease(first, second) {
+	const firstOrder = first.setReleaseOrder;
+	const secondOrder = second.setReleaseOrder;
+	const firstHasOrder = Number.isFinite(firstOrder);
+	const secondHasOrder = Number.isFinite(secondOrder);
+
+	if (firstHasOrder && secondHasOrder && firstOrder !== secondOrder) {
+		return firstOrder - secondOrder;
+	}
+	if (firstHasOrder !== secondHasOrder) return firstHasOrder ? -1 : 1;
+	return collator.compare(first.set || first.setName || "", second.set || second.setName || "");
+}
+
 export function sortBinderItems(items, sortBy) {
 	const getCard = (item) => item.card || item.target;
 	const compareByName = (first, second) =>
@@ -49,10 +62,7 @@ export function sortBinderItems(items, sortBy) {
 	const compareByRarity = (first, second) =>
 		collator.compare(getCard(first).rarity || "", getCard(second).rarity || "");
 	const compareBySet = (first, second) =>
-		collator.compare(
-			getCard(first).set || getCard(first).setName || "",
-			getCard(second).set || getCard(second).setName || "",
-		);
+		compareByExpansionRelease(getCard(first), getCard(second));
 
 	const comparators = {
 		"rarity-number-set": [
@@ -124,7 +134,7 @@ export function sortCards(cards, sortBy) {
 				return compareByName(second, first);
 			case "set-asc":
 				return (
-					collator.compare(first.set || "", second.set || "") ||
+					compareByExpansionRelease(first, second) ||
 					compareByCardNumber(first, second) ||
 					compareByName(first, second)
 				);

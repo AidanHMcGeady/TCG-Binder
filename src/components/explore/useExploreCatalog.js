@@ -278,6 +278,10 @@ export default function useExploreCatalog({
 
 	const availableCards =
 		destination === "collection" ? collectionCards : watchlistCards;
+	const setReleaseOrderById = useMemo(
+		() => new Map(sets.map((set) => [set.id, set.releaseOrder])),
+		[sets],
+	);
 	const existingIds = useMemo(
 		() => new Set(availableCards.map((card) => card.id)),
 		[availableCards],
@@ -470,7 +474,12 @@ export default function useExploreCatalog({
 		setSuccess("");
 		try {
 			const cards = selectedCards.map(({ details, variant }) =>
-				createTCGdexCard(details, variant, language),
+				createTCGdexCard(
+					details,
+					variant,
+					language,
+					setReleaseOrderById.get(details.set?.id),
+				),
 			);
 			onAddCards(destination, cards);
 			setSelectedVariantIds([]);

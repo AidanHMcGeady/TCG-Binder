@@ -117,6 +117,7 @@ export default function CreateBinderModal({ onCreate, onClose }) {
 				name: card.name || `Card ${card.localId || ""}`.trim(),
 				setId: selectedSet.id,
 				setName: selectedSet.name,
+				setReleaseOrder: selectedSet.releaseOrder,
 				number: card.localId || "",
 			}));
 			if (targets.length === 0) {

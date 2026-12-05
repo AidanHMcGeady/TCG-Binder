@@ -1,4 +1,5 @@
 const TCGDEX_API = "https://api.tcgdex.net/v2";
+const releaseOrdersByLanguage = new Map();
 
 async function requestTCGdex(path, language, signal) {
 	const response = await fetch(`${TCGDEX_API}/${language}/${path}`, { signal });
@@ -17,7 +18,15 @@ export async function fetchTCGdexSets(language, signal) {
 
 	// The general set endpoint also includes Pocket, so keep the two catalogs distinct.
 	const pocketSetIds = new Set(pocketSeries.sets.map((set) => set.id));
-	return sets.filter((set) => !pocketSetIds.has(set.id));
+	// TCGdex returns the remaining sets from oldest to newest.
+	const orderedSets = sets
+		.filter((set) => !pocketSetIds.has(set.id))
+		.map((set, releaseOrder) => ({ ...set, releaseOrder }));
+	releaseOrdersByLanguage.set(
+		language,
+		new Map(orderedSets.map((set) => [set.id, set.releaseOrder])),
+	);
+	return orderedSets;
 }
 
 export async function fetchTCGdexSetCards(setId, language, signal) {
@@ -70,7 +79,17 @@ export async function searchTCGdexCatalogCards(query, language, signal) {
 
 export async function getTCGdexCard(id, language = "en") {
 	const details = await getTCGdexCardDetails(id, language);
-	return createTCGdexCard(details, undefined, language);
+	let releaseOrders = releaseOrdersByLanguage.get(language);
+	if (!releaseOrders) {
+		await fetchTCGdexSets(language);
+		releaseOrders = releaseOrdersByLanguage.get(language);
+	}
+	return createTCGdexCard(
+		details,
+		undefined,
+		language,
+		releaseOrders?.get(details.set?.id),
+	);
 }
 
 export async function getTCGdexCardDetails(id, language = "en", signal) {
@@ -176,7 +195,12 @@ function getPrimaryPrice(pricing) {
 		: null;
 }
 
-export function createTCGdexCard(details, variant, language = "en") {
+export function createTCGdexCard(
+	details,
+	variant,
+	language = "en",
+	setReleaseOrder,
+) {
 	const setName = details.set?.name || "Unknown set";
 	const cardCount = details.set?.cardCount?.official;
 	const pricing = variant ? variant.pricing || null : details.pricing || null;
@@ -190,6 +214,8 @@ export function createTCGdexCard(details, variant, language = "en") {
 		kind:
 			details.category === "Pokemon" ? "Pokémon" : details.category || "Card",
 		set: setName,
+		setId: details.set?.id || "",
+		setReleaseOrder: setReleaseOrder ?? details.set?.releaseOrder,
 		number: `${details.localId || "?"}${cardCount ? ` / ${cardCount}` : ""}`,
 		rarity: details.rarity || "Unknown",
 		price: primaryPrice?.value ?? null,

@@ -130,6 +130,7 @@ function addTarget(targetsByCardId, card, set, options = {}) {
 		name: card.name || `Card ${card.localId || ""}`.trim(),
 		setId: set.id,
 		setName: set.name,
+		setReleaseOrder: set.releaseOrder,
 		number: card.localId || "",
 		rarity: card.rarity || existing?.rarity || "",
 		isPrizeEvent: isPrizeEventCard(card, set),

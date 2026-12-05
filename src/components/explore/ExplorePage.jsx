@@ -254,7 +254,10 @@ export default function ExplorePage({
 							<p className={styles.catalogHint}>
 								Choose an expansion to browse its cards.
 							</p>
-							<ExploreSetGrid sets={sets} onSelectSet={changeSet} />
+							<ExploreSetGrid
+								sets={[...sets].reverse()}
+								onSelectSet={changeSet}
+							/>
 						</>
 					)}
 					{setsStatus === "ready" && sets.length === 0 && (

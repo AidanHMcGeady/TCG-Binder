@@ -117,6 +117,7 @@ export default function CardDetailsModal({
 							cardDetails,
 							variant,
 							card.language || "en",
+							card.setReleaseOrder,
 						),
 					}))
 				: [],
