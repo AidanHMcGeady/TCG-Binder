@@ -11,7 +11,7 @@
 }
 
 .heading {
-	color: #2d4034;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: clamp(38px, 4vw, 51px);
 	font-weight: 500;
@@ -21,11 +21,11 @@
 }
 
 .heading > span {
-	color: #b57e5a;
+	color: var(--accent);
 }
 
 .intro {
-	color: #8a8e84;
+	color: var(--muted);
 	font-size: 11px;
 	margin: 0;
 }
@@ -34,7 +34,7 @@
 	align-items: center;
 	border-bottom: 1px solid var(--line);
 	border-top: 1px solid var(--line);
-	color: #9a9d93;
+	color: var(--muted);
 	display: flex;
 	gap: 12px;
 	margin: 32px 0 22px;
@@ -48,7 +48,7 @@
 }
 
 .summary strong {
-	color: #3c4a3e;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 21px;
 	font-weight: 500;
@@ -67,17 +67,17 @@
 }
 
 .gridToolbar > span {
-	color: #969b91;
+	color: var(--muted);
 	flex: 0 0 auto;
 	font-size: 8px;
 }
 
 .search {
 	align-items: center;
-	background: #fff;
-	border: 1px solid #e8e8e2;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 5px;
-	color: #92978d;
+	color: var(--muted);
 	display: flex;
 	height: 33px;
 	padding: 0 8px;
@@ -93,7 +93,7 @@
 .search input {
 	background: transparent;
 	border: 0;
-	color: #4a5149;
+	color: var(--text-secondary);
 	font-size: 9px;
 	min-width: 0;
 	outline: 0;
@@ -101,13 +101,13 @@
 }
 
 .search input::placeholder {
-	color: #a4a79f;
+	color: var(--subtle);
 }
 
 .search button {
 	background: transparent;
 	border: 0;
-	color: #989d93;
+	color: var(--muted);
 	font-size: 15px;
 	padding: 0 4px;
 }
@@ -125,21 +125,21 @@
 .removeButton {
 	background: transparent;
 	border: 0;
-	color: #9a7465;
+	color: var(--danger);
 	font-size: 9px;
 	margin-top: 9px;
 	padding: 0;
 }
 
 .removeButton:hover {
-	color: #7d4d3d;
+	color: var(--danger);
 	text-decoration: underline;
 }
 
 .emptyState {
 	align-items: center;
-	background: #fbfbf8;
-	border: 1px dashed #e2e4dc;
+	background: var(--surface);
+	border: 1px dashed var(--line);
 	border-radius: 8px;
 	display: flex;
 	flex-direction: column;
@@ -149,12 +149,12 @@
 }
 
 .emptyState > span {
-	color: #8da18c;
+	color: var(--accent);
 	font-size: 27px;
 }
 
 .emptyState h2 {
-	color: #455648;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 21px;
 	font-weight: 500;
@@ -162,7 +162,7 @@
 }
 
 .emptyState p {
-	color: #969b91;
+	color: var(--muted);
 	font-size: 10px;
 	margin: 0 0 15px;
 }

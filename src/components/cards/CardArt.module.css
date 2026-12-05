@@ -1,6 +1,6 @@
 .tile {
 	aspect-ratio: 0.716;
-	background: #e3ebe0;
+	background: var(--surface-hover);
 	border: 0;
 	border-radius: 6px;
 	display: block;

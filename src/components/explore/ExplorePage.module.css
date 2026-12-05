@@ -11,7 +11,7 @@
 }
 
 .heading {
-	color: #2d4034;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: clamp(36px, 4vw, 49px);
 	font-weight: 500;
@@ -21,19 +21,19 @@
 }
 
 .heading > span {
-	color: #b57e5a;
+	color: var(--accent);
 }
 
 .intro {
-	color: #8a8e84;
+	color: var(--muted);
 	font-size: 11px;
 	margin: 0;
 }
 
 .exploreControls {
 	align-items: end;
-	background: #fbfbf8;
-	border: 1px solid #e8e9e3;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 7px;
 	display: grid;
 	gap: 18px;
@@ -51,14 +51,14 @@
 }
 
 .fieldLabel {
-	color: #91968c;
+	color: var(--muted);
 	font-size: 8px;
 	font-weight: 700;
 	letter-spacing: 1px;
 }
 
 .gameOptions {
-	background: #f0f1eb;
+	background: var(--surface-hover);
 	border-radius: 5px;
 	display: flex;
 	gap: 3px;
@@ -69,7 +69,7 @@
 	background: transparent;
 	border: 0;
 	border-radius: 4px;
-	color: #7d8479;
+	color: var(--muted);
 	cursor: pointer;
 	flex: 1;
 	font-size: 10px;
@@ -78,26 +78,26 @@
 }
 
 .gameOption.active {
-	background: #fff;
-	box-shadow: 0 1px 3px #25332812;
-	color: #384b3d;
+	background: var(--surface);
+	box-shadow: 0 1px 3px rgba(5, 3, 12, 0.34);
+	color: var(--text);
 	font-weight: 600;
 }
 
 .selectField select,
 .destination select {
 	appearance: none;
-	background: #fff;
-	background-image: linear-gradient(45deg, transparent 50%, #858b81 50%),
-		linear-gradient(135deg, #858b81 50%, transparent 50%);
+	background: var(--surface);
+	background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%),
+		linear-gradient(135deg, var(--muted) 50%, transparent 50%);
 	background-position:
 		calc(100% - 13px) 15px,
 		calc(100% - 9px) 15px;
 	background-repeat: no-repeat;
 	background-size: 4px 4px;
-	border: 1px solid #e5e7e0;
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #51594f;
+	color: var(--text-secondary);
 	font: inherit;
 	font-size: 10px;
 	height: 36px;
@@ -107,13 +107,13 @@
 }
 
 .selectField select:disabled {
-	background-color: #f4f4f1;
-	color: #999d94;
+	background-color: var(--surface-raised);
+	color: var(--muted);
 }
 
 .setSummary {
 	align-items: center;
-	border-bottom: 1px solid #e8e9e3;
+	border-bottom: 1px solid var(--line);
 	display: flex;
 	gap: 13px;
 	min-height: 76px;
@@ -121,10 +121,10 @@
 }
 
 .backToSets {
-	background: #f5f6f1;
-	border: 1px solid #e8e9e3;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #687365;
+	color: var(--muted);
 	cursor: pointer;
 	flex: 0 0 auto;
 	font: inherit;
@@ -133,8 +133,8 @@
 }
 
 .backToSets:hover {
-	background: #edf0e9;
-	color: #405641;
+	background: var(--surface-hover);
+	color: var(--accent);
 }
 
 .setSummary > img {
@@ -154,10 +154,10 @@
 
 .setTile {
 	align-items: center;
-	background: #fff;
-	border: 1px solid #e8e9e3;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 6px;
-	color: #455146;
+	color: var(--text-secondary);
 	cursor: pointer;
 	display: flex;
 	flex-direction: column;
@@ -173,8 +173,8 @@
 }
 
 .setTile:hover {
-	border-color: #bdc9b8;
-	box-shadow: 0 4px 14px rgba(48, 62, 49, 0.09);
+	border-color: var(--accent-border);
+	box-shadow: 0 4px 14px rgba(5, 3, 12, 0.4);
 	transform: translateY(-2px);
 }
 
@@ -193,7 +193,7 @@
 }
 
 .setLogoFallback {
-	color: #71806d;
+	color: var(--muted);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 21px;
 	font-weight: 600;
@@ -205,19 +205,19 @@
 }
 
 .setTile > strong {
-	color: #455146;
+	color: var(--text-secondary);
 	font-size: 10px;
 	font-weight: 600;
 	line-height: 1.3;
 }
 
 .setTile > span:last-child {
-	color: #969b91;
+	color: var(--muted);
 	font-size: 8px;
 }
 
 .catalogHint {
-	color: #858b81;
+	color: var(--muted);
 	font-size: 10px;
 	margin: 17px 0 0;
 }
@@ -228,7 +228,7 @@
 
 .resultSetHeading {
 	align-items: center;
-	border-bottom: 1px solid #e8e9e3;
+	border-bottom: 1px solid var(--line);
 	display: flex;
 	gap: 11px;
 	min-height: 47px;
@@ -242,7 +242,7 @@
 }
 
 .resultSetHeading h2 {
-	color: #39483c;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 15px;
 	font-weight: 500;
@@ -250,14 +250,14 @@
 }
 
 .resultSetHeading span {
-	color: #969b91;
+	color: var(--muted);
 	display: block;
 	font-size: 8px;
 	margin-top: 3px;
 }
 
 .setSummary h2 {
-	color: #39483c;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 17px;
 	font-weight: 500;
@@ -265,7 +265,7 @@
 }
 
 .setSummary p {
-	color: #94988f;
+	color: var(--muted);
 	font-size: 9px;
 	margin: 0;
 }
@@ -278,7 +278,7 @@
 }
 
 .destination label {
-	color: #92978d;
+	color: var(--muted);
 	font-size: 8px;
 	font-weight: 700;
 	letter-spacing: 0.8px;
@@ -303,22 +303,22 @@
 }
 
 .cardCount strong {
-	color: #39483c;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 19px;
 	font-weight: 500;
 }
 
 .cardCount span {
-	color: #989c93;
+	color: var(--muted);
 	font-size: 9px;
 }
 
 .search {
 	align-items: center;
-	border: 1px solid #e8e8e2;
+	border: 1px solid var(--line);
 	border-radius: 5px;
-	color: #92978d;
+	color: var(--muted);
 	display: flex;
 	height: 33px;
 	padding: 0 9px;
@@ -340,7 +340,7 @@
 
 .cameoToggle {
 	align-items: center;
-	color: #687365;
+	color: var(--muted);
 	cursor: pointer;
 	display: flex;
 	font-size: 9px;
@@ -349,7 +349,7 @@
 }
 
 .cameoToggle input {
-	accent-color: #617c62;
+	accent-color: var(--accent);
 	cursor: pointer;
 	height: 13px;
 	margin: 0;
@@ -361,18 +361,18 @@
 }
 
 .cameoSource {
-	color: #92978d;
+	color: var(--muted);
 	font-size: 8px;
 	margin-left: 19px;
 	text-decoration: none;
 }
 
 .cameoSource:hover {
-	color: #45634d;
+	color: var(--accent);
 }
 
 .specialIssueHint {
-	color: #92978d;
+	color: var(--muted);
 	font-size: 8px;
 	margin-left: 19px;
 }
@@ -386,7 +386,7 @@
 .search input {
 	background: transparent;
 	border: 0;
-	color: #4a5149;
+	color: var(--text-secondary);
 	font-size: 9px;
 	min-width: 0;
 	outline: 0;
@@ -394,13 +394,13 @@
 }
 
 .search input::placeholder {
-	color: #a4a79f;
+	color: var(--subtle);
 }
 
 .bulkActions {
 	align-items: center;
-	background: #f8f8f4;
-	border: 1px solid #ecece6;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
 	border-radius: 5px;
 	display: flex;
 	justify-content: flex-start;
@@ -411,7 +411,7 @@
 
 .selectVisible {
 	align-items: center;
-	color: #747c71;
+	color: var(--muted);
 	display: flex;
 	font-size: 9px;
 	gap: 7px;
@@ -419,7 +419,7 @@
 
 .selectVisible input,
 .cardOption input {
-	accent-color: #617c62;
+	accent-color: var(--accent);
 	cursor: pointer;
 	height: 13px;
 	margin: 0;
@@ -428,11 +428,11 @@
 
 .addActions {
 	align-items: center;
-	background: #fff;
-	border: 1px solid #e1e5dc;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 7px;
 	bottom: 18px;
-	box-shadow: 0 5px 20px rgba(48, 62, 49, 0.15);
+	box-shadow: 0 5px 20px rgba(5, 3, 12, 0.5);
 	display: flex;
 	gap: 12px;
 	left: 268px;
@@ -442,7 +442,7 @@
 }
 
 .addActions > span {
-	color: #8f948b;
+	color: var(--muted);
 	font-size: 9px;
 }
 
@@ -462,18 +462,18 @@
 }
 
 .status {
-	background: #f5f6f1;
-	color: #7f877c;
+	background: var(--surface-raised);
+	color: var(--muted);
 }
 
 .error {
-	background: #fbefeb;
-	color: #984e3e;
+	background: var(--danger-surface);
+	color: var(--danger);
 }
 
 .success {
-	background: #eef5eb;
-	color: #4e704d;
+	background: var(--success-surface);
+	color: var(--success);
 }
 
 .cardGrid {
@@ -496,11 +496,11 @@
 }
 
 .cardOption:hover .cardVisual {
-	box-shadow: 0 5px 16px rgba(48, 62, 49, 0.16);
+	box-shadow: 0 5px 16px rgba(5, 3, 12, 0.5);
 }
 
 .cardSelected .cardVisual {
-	outline: 2px solid #91a889;
+	outline: 2px solid var(--accent-border);
 	outline-offset: 2px;
 }
 
@@ -510,7 +510,7 @@
 }
 
 .cardOption input {
-	background: #fff;
+	background: var(--surface);
 	border-radius: 3px;
 	height: 18px;
 	left: 8px;
@@ -532,7 +532,7 @@
 
 .cardImagePlaceholder {
 	align-items: center;
-	color: #b9c1b2;
+	color: var(--subtle);
 	display: flex;
 	font-size: 23px;
 	height: 100%;
@@ -547,7 +547,7 @@
 }
 
 .cardInfo strong {
-	color: #455146;
+	color: var(--text-secondary);
 	font-size: 12px;
 	font-weight: 600;
 	line-height: 1.4;
@@ -557,20 +557,20 @@
 }
 
 .cardInfo > span {
-	color: #9a9e95;
+	color: var(--muted);
 	font-size: 10px;
 	margin-top: 3px;
 }
 
 .cardInfo .cardVariantLabel {
-	color: #718b6d;
+	color: var(--accent);
 	font-size: 9px;
 	font-weight: 700;
 	letter-spacing: 0.5px;
 }
 
 .cardInfo .cameoLabel {
-	color: #a16d44;
+	color: #e7b66b;
 	font-size: 8px;
 	font-weight: 700;
 	letter-spacing: 0.2px;
@@ -581,7 +581,7 @@
 }
 
 .cardInfo .specialIssueLabel {
-	color: #8a7047;
+	color: #d7b169;
 	font-size: 8px;
 	font-weight: 700;
 	letter-spacing: 0.2px;
@@ -590,7 +590,7 @@
 }
 
 .cardInfo .addedLabel {
-	color: #718b6d;
+	color: var(--accent);
 	font-size: 9px;
 	font-weight: 700;
 	letter-spacing: 0.5px;
@@ -599,10 +599,10 @@
 
 .variantLoadingCard {
 	align-items: center;
-	background: #fbfbf8;
-	border: 1px solid #e8e9e3;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 5px;
-	color: #858b81;
+	color: var(--muted);
 	display: flex;
 	flex-direction: column;
 	font-size: 8px;
@@ -613,7 +613,7 @@
 }
 
 .variantLoadingCard strong {
-	color: #455146;
+	color: var(--text-secondary);
 	font-size: 9px;
 	font-weight: 600;
 }
@@ -621,7 +621,7 @@
 .variantLoadingCard button {
 	background: transparent;
 	border: 0;
-	color: #526b52;
+	color: var(--accent);
 	cursor: pointer;
 	font: inherit;
 	font-weight: 700;
@@ -631,7 +631,7 @@
 
 .pagination {
 	align-items: center;
-	color: #858b81;
+	color: var(--muted);
 	display: flex;
 	font-size: 9px;
 	gap: 12px;
@@ -640,23 +640,23 @@
 }
 
 .pagination button {
-	background: #fff;
-	border: 1px solid #e5e7e0;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #667263;
+	color: var(--text-secondary);
 	cursor: pointer;
 	font: inherit;
 	padding: 7px 10px;
 }
 
 .pagination button:disabled {
-	color: #b5b8b0;
+	color: var(--subtle);
 	cursor: default;
 }
 
 .emptyState {
 	align-items: center;
-	color: #91968d;
+	color: var(--muted);
 	display: flex;
 	flex-direction: column;
 	padding: 45px 15px;
@@ -668,7 +668,7 @@
 }
 
 .emptyState h2 {
-	color: #455146;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 18px;
 	font-weight: 500;
@@ -681,10 +681,10 @@
 }
 
 .emptyState button {
-	background: #fff;
-	border: 1px solid #e5e7e0;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #667263;
+	color: var(--text-secondary);
 	cursor: pointer;
 	font: inherit;
 	margin-top: 12px;
@@ -692,7 +692,7 @@
 }
 
 .cameoEmpty {
-	color: #858b81;
+	color: var(--muted);
 	font-size: 9px;
 	margin: 8px 0;
 }

@@ -1,15 +1,35 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap");
 
 :root {
+	color-scheme: dark;
 	font-family: "DM Sans", sans-serif;
-	color: #242a24;
-	background: #f7f7f3;
+	color: #f0edf7;
+	background: #111019;
 	font-synthesis: none;
 	text-rendering: optimizeLegibility;
 	-webkit-font-smoothing: antialiased;
-	--green: #355b47;
-	--muted: #898d83;
-	--line: #e8e8e1;
+	--bg: #111019;
+	--surface: #1b1924;
+	--surface-raised: #24212f;
+	--surface-hover: #2d2939;
+	--accent-soft: #332b46;
+	--accent-solid: #7653bf;
+	--accent-solid-hover: #6744a7;
+	--line: #393545;
+	--line-strong: #4a4358;
+	--text: #f0edf7;
+	--text-secondary: #d3cede;
+	--muted: #a7a1b5;
+	--subtle: #817a90;
+	--accent: #b7a0ff;
+	--accent-strong: #9673e6;
+	--accent-hover: #7956c4;
+	--accent-border: #594979;
+	--success: #9bd7ad;
+	--success-surface: #203328;
+	--danger: #edaaa2;
+	--danger-surface: #392629;
+	--green: #b7a0ff;
 }
 
 * {
@@ -17,9 +37,16 @@
 }
 
 body {
+	background: var(--bg);
+	color: var(--text);
 	margin: 0;
 	min-width: 320px;
 	min-height: 100vh;
+}
+
+::selection {
+	background: var(--accent-strong);
+	color: #fff;
 }
 
 button,
@@ -30,4 +57,10 @@ select {
 
 button {
 	cursor: pointer;
+}
+
+button,
+input,
+select {
+	color-scheme: dark;
 }

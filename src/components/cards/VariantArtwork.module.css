@@ -60,9 +60,9 @@
 }
 
 .variantDecal {
-	background: rgba(49, 68, 54, 0.9);
+	background: rgba(43, 34, 62, 0.94);
 	border-radius: 2px;
-	color: #fff;
+	color: var(--text);
 	font-size: 4px;
 	font-weight: 700;
 	letter-spacing: 0.2px;

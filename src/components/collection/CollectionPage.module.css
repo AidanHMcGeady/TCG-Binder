@@ -11,7 +11,7 @@
 }
 
 .heading {
-	color: #2d4034;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: clamp(38px, 4vw, 51px);
 	font-weight: 500;
@@ -21,7 +21,7 @@
 }
 
 .heading > span {
-	color: #b57e5a;
+	color: var(--accent);
 }
 
 .mobileBreak {
@@ -29,7 +29,7 @@
 }
 
 .intro {
-	color: #8a8e84;
+	color: var(--muted);
 	font-size: 11px;
 	margin: 0;
 }
@@ -60,14 +60,14 @@
 }
 
 .statLabel {
-	color: #9a9d93;
+	color: var(--muted);
 	font-size: 8px;
 	font-weight: 600;
 	letter-spacing: 1.1px;
 }
 
 .stat strong {
-	color: #3c4a3e;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 22px;
 	font-weight: 500;
@@ -81,7 +81,7 @@
 }
 
 .statNote {
-	color: #a1a49b;
+	color: var(--subtle);
 	font-size: 9px;
 }
 
@@ -94,12 +94,12 @@
 }
 
 .decorationMark {
-	color: #b7c2ac;
+	color: var(--accent);
 	font-size: 32px;
 }
 
 .statDecoration > span:last-child {
-	color: #92998e;
+	color: var(--muted);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 11px;
 	font-style: italic;
@@ -120,7 +120,7 @@
 }
 
 .toolbarTitle h2 {
-	color: #364439;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 20px;
 	font-weight: 500;
@@ -129,19 +129,19 @@
 }
 
 .toolbarTitle > span {
-	background: #edeee8;
+	background: var(--surface-hover);
 	border-radius: 10px;
-	color: #8e9388;
+	color: var(--muted);
 	font-size: 8px;
 	padding: 4px 7px;
 }
 
 .searchBox {
 	align-items: center;
-	background: #fff;
-	border: 1px solid #e8e8e2;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 5px;
-	color: #92978d;
+	color: var(--muted);
 	display: flex;
 	height: 33px;
 	padding: 0 8px;
@@ -158,7 +158,7 @@
 .searchBox input {
 	background: transparent;
 	border: 0;
-	color: #4a5149;
+	color: var(--text-secondary);
 	font-size: 9px;
 	min-width: 0;
 	outline: 0;
@@ -166,14 +166,14 @@
 }
 
 .searchBox input::placeholder {
-	color: #a4a79f;
+	color: var(--subtle);
 }
 
 .searchBox kbd {
-	background: #f4f4f0;
-	border: 1px solid #ecece7;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
 	border-radius: 3px;
-	color: #a5a79f;
+	color: var(--subtle);
 	font-family: inherit;
 	font-size: 8px;
 	padding: 3px 4px;
@@ -183,7 +183,7 @@
 .searchBox button {
 	background: transparent;
 	border: 0;
-	color: #989d93;
+	color: var(--muted);
 	font-size: 15px;
 	padding: 0 4px;
 }
@@ -197,7 +197,7 @@
 .pageFooter {
 	align-items: center;
 	border-top: 1px solid var(--line);
-	color: #a2a59c;
+	color: var(--muted);
 	display: flex;
 	font-size: 8px;
 	justify-content: space-between;
@@ -206,7 +206,7 @@
 }
 
 .pageFooter i {
-	color: #b8c5ae;
+	color: var(--accent);
 	font-size: 12px;
 	font-style: normal;
 	margin-left: 5px;
@@ -214,8 +214,8 @@
 
 .emptyState {
 	align-items: center;
-	background: #fbfbf8;
-	border: 1px dashed #e2e4dc;
+	background: var(--surface);
+	border: 1px dashed var(--line);
 	border-radius: 8px;
 	display: flex;
 	flex-direction: column;
@@ -224,12 +224,12 @@
 }
 
 .emptyState > span {
-	color: #8da18c;
+	color: var(--accent);
 	font-size: 25px;
 }
 
 .emptyState h3 {
-	color: #455648;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 19px;
 	font-weight: 500;
@@ -237,7 +237,7 @@
 }
 
 .emptyState p {
-	color: #969b91;
+	color: var(--muted);
 	font-size: 10px;
 	margin-bottom: 13px;
 }
@@ -245,7 +245,7 @@
 .emptyState button {
 	background: transparent;
 	border: 0;
-	color: #52715a;
+	color: var(--accent);
 	font-size: 10px;
 	text-decoration: underline;
 }

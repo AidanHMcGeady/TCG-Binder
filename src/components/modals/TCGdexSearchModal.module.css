@@ -1,17 +1,17 @@
 .search {
 	align-items: center;
-	background: #fff;
-	border: 1px solid #e5e7df;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 5px;
-	color: #92978d;
+	color: var(--muted);
 	display: flex;
 	height: 40px;
 	padding: 0 10px;
 }
 
 .search:focus-within {
-	border-color: #91a58f;
-	box-shadow: 0 0 0 2px rgba(114, 146, 112, 0.12);
+	border-color: var(--accent-border);
+	box-shadow: 0 0 0 2px rgba(183, 160, 255, 0.16);
 }
 
 .search > span {
@@ -22,7 +22,7 @@
 .search input {
 	background: transparent;
 	border: 0;
-	color: #4c554b;
+	color: var(--text-secondary);
 	font-size: 10px;
 	height: 100%;
 	outline: 0;
@@ -31,7 +31,7 @@
 }
 
 .search input::placeholder {
-	color: #a4a79f;
+	color: var(--subtle);
 }
 
 .results {
@@ -42,7 +42,7 @@
 }
 
 .hint {
-	color: #969b91;
+	color: var(--muted);
 	font-size: 10px;
 	margin: 15px 2px;
 	text-align: center;
@@ -50,7 +50,7 @@
 
 .result {
 	align-items: center;
-	border-bottom: 1px solid #ecece6;
+	border-bottom: 1px solid var(--line);
 	display: flex;
 	gap: 10px;
 	min-height: 61px;
@@ -60,7 +60,7 @@
 .result > img,
 .imagePlaceholder {
 	align-items: center;
-	background: #eeefe9;
+	background: var(--surface-hover);
 	border-radius: 3px;
 	display: flex;
 	flex: 0 0 34px;
@@ -70,7 +70,7 @@
 }
 
 .imagePlaceholder {
-	color: #9da795;
+	color: var(--muted);
 }
 
 .resultInfo {
@@ -86,23 +86,23 @@
 }
 
 .resultInfo strong {
-	color: #465146;
+	color: var(--text-secondary);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: 11px;
 	font-weight: 600;
 }
 
 .resultInfo span {
-	color: #989d93;
+	color: var(--muted);
 	font-size: 8px;
 	margin-top: 4px;
 }
 
 .add {
-	background: #e6ebe3;
+	background: var(--accent-soft);
 	border: 0;
 	border-radius: 4px;
-	color: #45634d;
+	color: var(--accent);
 	flex: 0 0 auto;
 	font-size: 8px;
 	margin-left: auto;
@@ -110,13 +110,13 @@
 }
 
 .add:disabled {
-	background: #f0f1ed;
-	color: #9ca196;
+	background: var(--surface-raised);
+	color: var(--muted);
 	cursor: default;
 }
 
 .credit {
-	color: #92978d;
+	color: var(--muted);
 	display: block;
 	font-size: 8px;
 	margin-top: 14px;
@@ -125,5 +125,5 @@
 }
 
 .credit:hover {
-	color: #45634d;
+	color: var(--accent);
 }

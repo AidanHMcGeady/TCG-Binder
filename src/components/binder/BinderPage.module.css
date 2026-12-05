@@ -11,7 +11,7 @@
 }
 
 .heading {
-	color: #2d4034;
+	color: var(--text);
 	font-family: "Playfair Display", Georgia, serif;
 	font-size: clamp(38px, 4vw, 51px);
 	font-weight: 500;
@@ -21,11 +21,11 @@
 }
 
 .heading > span {
-	color: #b57e5a;
+	color: var(--accent);
 }
 
 .intro {
-	color: #8a8e84;
+	color: var(--muted);
 	font-size: 11px;
 	margin: 0;
 }
@@ -44,7 +44,7 @@
 
 .binderTools label > span,
 .newBinderForm > label {
-	color: #959b90;
+	color: var(--muted);
 	font-size: 8px;
 	font-weight: 600;
 	letter-spacing: 0.8px;
@@ -52,10 +52,10 @@
 
 .binderTools select,
 .newBinderForm input {
-	background: #fff;
-	border: 1px solid #e2e5dc;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #526250;
+	color: var(--text-secondary);
 	font-size: 10px;
 	min-height: 31px;
 	padding: 0 9px;
@@ -63,10 +63,10 @@
 
 .newBinderButton,
 .newBinderForm button {
-	background: #e6ebe3;
+	background: var(--accent-soft);
 	border: 0;
 	border-radius: 4px;
-	color: #45634d;
+	color: var(--accent);
 	font-size: 9px;
 	min-height: 31px;
 	padding: 0 10px;
@@ -96,7 +96,7 @@
 	align-items: center;
 	border-bottom: 1px solid var(--line);
 	border-top: 1px solid var(--line);
-	color: #9a9d93;
+	color: var(--muted);
 	display: flex;
 	font-size: 10px;
 	justify-content: space-between;
@@ -105,7 +105,7 @@
 }
 
 .toolbar strong {
-	color: #526250;
+	color: var(--text-secondary);
 	font-weight: 600;
 }
 
@@ -116,31 +116,31 @@
 }
 
 .pagination button {
-	background: #fff;
-	border: 1px solid #e4e6de;
+	background: var(--surface);
+	border: 1px solid var(--line);
 	border-radius: 4px;
-	color: #62735f;
+	color: var(--text-secondary);
 	height: 27px;
 	width: 29px;
 }
 
 .pagination button:disabled {
-	color: #c2c6bd;
+	color: var(--subtle);
 	cursor: default;
 }
 
 .pagination span {
-	color: #70796e;
+	color: var(--text-secondary);
 	font-size: 9px;
 	min-width: 69px;
 	text-align: center;
 }
 
 .binder {
-	background: #e6e9df;
-	border: 1px solid #dfe3d9;
+	background: var(--surface-raised);
+	border: 1px solid var(--line);
 	border-radius: 10px;
-	box-shadow: 0 8px 22px rgba(48, 62, 49, 0.06);
+	box-shadow: 0 8px 22px rgba(5, 3, 12, 0.35);
 	display: grid;
 	gap: 13px;
 	grid-template-columns: 35px minmax(0, 1fr);
@@ -149,7 +149,7 @@
 
 .spine {
 	align-items: center;
-	background: #506d56;
+	background: var(--accent-solid);
 	border-radius: 5px;
 	color: rgba(255, 255, 255, 0.78);
 	display: flex;
@@ -163,14 +163,14 @@
 }
 
 .spine i {
-	color: #d3ddc8;
+	color: var(--accent);
 	font-size: 15px;
 	font-style: normal;
 }
 
 .pockets {
-	background: #f0f1ec;
-	border: 1px solid #dfe2d9;
+	background: var(--surface-hover);
+	border: 1px solid var(--line);
 	border-radius: 6px;
 	display: grid;
 	gap: 11px;
@@ -179,8 +179,8 @@
 }
 
 .pocket {
-	background: rgba(255, 255, 255, 0.67);
-	border: 1px solid #e3e5de;
+	background: rgba(255, 255, 255, 0.035);
+	border: 1px solid var(--line);
 	border-radius: 5px;
 	min-width: 0;
 	padding: 8px;
@@ -189,10 +189,10 @@
 .emptyPocket {
 	align-items: center;
 	aspect-ratio: 0.77;
-	background: rgba(255, 255, 255, 0.36);
-	border: 1px dashed #d3d9cf;
+	background: rgba(255, 255, 255, 0.02);
+	border: 1px dashed var(--line-strong);
 	border-radius: 5px;
-	color: #98a091;
+	color: var(--muted);
 	display: flex;
 	flex-direction: column;
 	font-size: 8px;
@@ -202,13 +202,13 @@
 }
 
 .emptyPocket span:first-child {
-	color: #9bab97;
+	color: var(--muted);
 	font-size: 19px;
 	font-weight: 300;
 }
 
 .note {
-	color: #9a9e94;
+	color: var(--muted);
 	font-size: 9px;
 	margin: 14px 0 0;
 	text-align: right;

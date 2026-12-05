@@ -9,7 +9,7 @@
 
 .topbar {
 	align-items: center;
-	border-bottom: 1px solid #eaeae5;
+	border-bottom: 1px solid var(--line);
 	display: flex;
 	height: 61px;
 	justify-content: space-between;
@@ -17,17 +17,17 @@
 }
 
 .breadcrumb {
-	color: #a1a39a;
+	color: var(--muted);
 	font-size: 10px;
 }
 
 .breadcrumb span {
-	color: #c7c9c1;
+	color: var(--subtle);
 	margin: 0 9px;
 }
 
 .breadcrumb strong {
-	color: #60665c;
+	color: var(--text-secondary);
 	font-weight: 500;
 }
 
@@ -38,12 +38,12 @@
 }
 
 .syncStatus {
-	color: #949990;
+	color: var(--muted);
 	font-size: 9px;
 }
 
 .syncStatus i {
-	background: #80a785;
+	background: var(--success);
 	border-radius: 50%;
 	display: inline-block;
 	height: 5px;
@@ -53,9 +53,9 @@
 
 .helpButton {
 	background: transparent;
-	border: 1px solid #dedfd8;
+	border: 1px solid var(--line);
 	border-radius: 50%;
-	color: #777d73;
+	color: var(--muted);
 	font-size: 10px;
 	height: 20px;
 	line-height: 1;

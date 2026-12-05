@@ -1,6 +1,6 @@
 .eyebrow {
 	align-items: center;
-	color: #8e9589;
+	color: var(--muted);
 	display: flex;
 	font-size: 8px;
 	font-weight: 600;
@@ -9,7 +9,7 @@
 }
 
 .eyebrowLine {
-	background: #9bad91;
+	background: var(--accent);
 	display: inline-block;
 	height: 1px;
 	width: 17px;
@@ -17,7 +17,7 @@
 
 .addButton {
 	align-items: center;
-	background: #3d614c;
+	background: var(--accent-solid);
 	border: 0;
 	border-radius: 5px;
 	color: #fff;
@@ -34,7 +34,7 @@
 }
 
 .addButton:hover {
-	background: #2e4e3b;
+	background: var(--accent-solid-hover);
 	transform: translateY(-1px);
 }
 
@@ -44,13 +44,13 @@
 }
 
 .modalCopy {
-	color: #8c9188;
+	color: var(--muted);
 	font-size: 10px;
 	margin: 0 0 22px;
 }
 
 .formError {
-	color: #a24f44;
+	color: var(--danger);
 	font-size: 9px;
 	margin: 7px 0;
 }
