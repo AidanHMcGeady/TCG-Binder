@@ -472,17 +472,20 @@ export default function ExplorePage({
 					/>
 					Select visible
 				</label>
-				<div className={styles.addActions}>
-					<span>{selectedVariantIds.length} selected</span>
-					<button
-						className={ui.addButton}
-						onClick={addSelectedCards}
-						disabled={selectedCount === 0 || isAdding}>
-						{isAdding
-							? "Adding cards…"
-							: `Add ${selectedCount || ""} to ${destination}`}
-					</button>
-				</div>
+			</div>
+			<div
+				className={styles.addActions}
+				role="region"
+				aria-label="Add selected cards">
+				<span>{selectedVariantIds.length} selected</span>
+				<button
+					className={ui.addButton}
+					onClick={addSelectedCards}
+					disabled={selectedCount === 0 || isAdding}>
+					{isAdding
+						? "Adding cards…"
+						: `Add ${selectedCount || ""} to ${destination}`}
+				</button>
 			</div>
 
 			{setsStatus === "loading" && (

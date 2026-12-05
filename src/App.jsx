@@ -27,7 +27,7 @@ export default function App() {
 	const [activeBinderId, setActiveBinderId] = useState("main");
 	const [page, setPage] = useState("collection");
 	const [collectionSort, setCollectionSort] = useState("number-asc");
-	const [gridColumns, setGridColumns] = useState("5");
+	const [gridColumns, setGridColumns] = useState("3");
 	const [search, setSearch] = useState("");
 	const [searchTarget, setSearchTarget] = useState(null);
 	const [selectedCard, setSelectedCard] = useState(null);
@@ -39,20 +39,15 @@ export default function App() {
 		explore: "Explore",
 	};
 
-	const visibleCards = useMemo(
-		() => {
-			const query = search.trim().toLowerCase();
-			const matchingCards = cards.filter(
-				(card) =>
-					!query ||
-					`${card.name} ${card.set} ${card.kind}`
-						.toLowerCase()
-						.includes(query),
-			);
-			return sortCards(matchingCards, collectionSort);
-		},
-		[cards, collectionSort, search],
-	);
+	const visibleCards = useMemo(() => {
+		const query = search.trim().toLowerCase();
+		const matchingCards = cards.filter(
+			(card) =>
+				!query ||
+				`${card.name} ${card.set} ${card.kind}`.toLowerCase().includes(query),
+		);
+		return sortCards(matchingCards, collectionSort);
+	}, [cards, collectionSort, search]);
 	const activeBinder = binders.find((binder) => binder.id === activeBinderId);
 	const binderCards = useMemo(() => {
 		const binderCardIds = new Set(activeBinder?.cardIds || []);
@@ -73,7 +68,10 @@ export default function App() {
 			setBinders((current) =>
 				current.map((binder, index) =>
 					index === 0
-						? { ...binder, cardIds: [...new Set([...binder.cardIds, ...cardIds])] }
+						? {
+								...binder,
+								cardIds: [...new Set([...binder.cardIds, ...cardIds])],
+							}
 						: binder,
 				),
 			);

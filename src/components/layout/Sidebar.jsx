@@ -53,22 +53,6 @@ export default function Sidebar({
 			<div className={`${styles.sidebarLabel} ${styles.setsLabel}`}>
 				YOUR SETS
 			</div>
-			<div className={styles.setLink}>
-				<span className={`${styles.setDot} ${styles.dotGreen}`} />
-				Wilds of Eldergrove<span>2</span>
-			</div>
-			<div className={styles.setLink}>
-				<span className={`${styles.setDot} ${styles.dotBlue}`} />
-				Tides of Aether<span>2</span>
-			</div>
-			<div className={styles.setLink}>
-				<span className={`${styles.setDot} ${styles.dotOrange}`} />
-				Ashen Realms<span>2</span>
-			</div>
-			<div className={styles.setLink}>
-				<span className={`${styles.setDot} ${styles.dotPurple}`} />
-				Dawnfall<span>2</span>
-			</div>
 			<div className={styles.sidebarBottom}>
 				<div className={styles.storageCard}>
 					<div className={styles.storageHeading}>
