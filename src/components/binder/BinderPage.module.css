@@ -30,6 +30,68 @@
 	margin: 0;
 }
 
+.binderTools {
+	align-items: end;
+	display: flex;
+	gap: 9px;
+	margin-top: 21px;
+}
+
+.binderTools label {
+	display: grid;
+	gap: 5px;
+}
+
+.binderTools label > span,
+.newBinderForm > label {
+	color: #959b90;
+	font-size: 8px;
+	font-weight: 600;
+	letter-spacing: 0.8px;
+}
+
+.binderTools select,
+.newBinderForm input {
+	background: #fff;
+	border: 1px solid #e2e5dc;
+	border-radius: 4px;
+	color: #526250;
+	font-size: 10px;
+	min-height: 31px;
+	padding: 0 9px;
+}
+
+.newBinderButton,
+.newBinderForm button {
+	background: #e6ebe3;
+	border: 0;
+	border-radius: 4px;
+	color: #45634d;
+	font-size: 9px;
+	min-height: 31px;
+	padding: 0 10px;
+}
+
+.newBinderForm {
+	align-items: end;
+	display: flex;
+	gap: 8px;
+	margin-top: 10px;
+}
+
+.newBinderForm > label {
+	align-self: center;
+}
+
+.newBinderForm input {
+	min-width: 190px;
+}
+
+.newBinderForm button:disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+
 .toolbar {
 	align-items: center;
 	border-bottom: 1px solid var(--line);
@@ -188,6 +250,20 @@
 
 	.header {
 		align-items: flex-start;
+	}
+
+	.binderTools {
+		margin-top: 16px;
+	}
+
+	.newBinderForm {
+		align-items: stretch;
+		flex-wrap: wrap;
+	}
+
+	.newBinderForm input {
+		flex: 1 1 160px;
+		min-width: 0;
 	}
 
 	.heading {

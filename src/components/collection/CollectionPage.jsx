@@ -15,6 +15,22 @@ export default function CollectionPage({
 	onSelectCard,
 	onSort,
 }) {
+	const collectionValues = cards.reduce((totals, card) => {
+		if (card.price == null) return totals;
+		const currency = card.priceCurrency || "USD";
+		totals[currency] = (totals[currency] || 0) + Number(card.price);
+		return totals;
+	}, {});
+	const collectionValue = Object.entries(collectionValues)
+		.map(([currency, value]) =>
+			new Intl.NumberFormat(undefined, {
+				style: "currency",
+				currency,
+				maximumFractionDigits: 2,
+			}).format(value),
+		)
+		.join(" · ");
+
 	return (
 		<section className={styles.collectionView}>
 			<div className={styles.pageHeading}>
@@ -44,13 +60,10 @@ export default function CollectionPage({
 				</div>
 				<div className={styles.stat}>
 					<span className={styles.statLabel}>COLLECTION VALUE</span>
-					<strong>
-						$
-						{cards
-							.reduce((total, card) => total + Number(card.price), 0)
-							.toFixed(2)}
+					<strong className={styles.collectionValue}>
+						{collectionValue || "—"}
 					</strong>
-					<span className={styles.statNote}>estimated market value</span>
+					<span className={styles.statNote}>estimated value by currency</span>
 				</div>
 				<div className={`${styles.stat} ${styles.statDecoration}`}>
 					<span className={styles.decorationMark}>✳</span>

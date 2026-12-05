@@ -31,6 +31,11 @@
 	width: 100%;
 }
 
+.imageArtwork {
+	height: 100%;
+	width: 100%;
+}
+
 .detail.hasImage {
 	aspect-ratio: 0.77;
 }

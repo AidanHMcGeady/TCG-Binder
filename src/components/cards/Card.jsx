@@ -1,6 +1,7 @@
 import React from "react";
 import artStyles from "./CardArt.module.css";
 import styles from "./Card.module.css";
+import VariantArtwork from "./VariantArtwork";
 
 export default function Card({ card, onSelect }) {
 	const rarityModifier =
@@ -13,7 +14,11 @@ export default function Card({ card, onSelect }) {
 				onClick={() => onSelect(card)}
 				aria-label={`View ${card.name}`}>
 				{card.image ? (
-					<img src={card.image} alt="" loading="lazy" />
+					<VariantArtwork
+						src={card.image}
+						variant={card.variant}
+						className={artStyles.imageArtwork}
+					/>
 				) : (
 					<>
 						<span className={artStyles.frame} />
@@ -42,7 +47,13 @@ export default function Card({ card, onSelect }) {
 					{card.rarity}
 				</span>
 				<span className={styles.cardPrice}>
-					{card.price == null ? "—" : `$${Number(card.price).toFixed(2)}`}
+					{card.price == null
+						? "—"
+						: new Intl.NumberFormat(undefined, {
+								style: "currency",
+								currency: card.priceCurrency || "USD",
+								maximumFractionDigits: 2,
+							}).format(Number(card.price))}
 				</span>
 			</div>
 		</article>

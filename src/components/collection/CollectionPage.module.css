@@ -75,6 +75,11 @@
 	margin: 5px 0 1px;
 }
 
+.stat .collectionValue {
+	font-size: clamp(14px, 1.7vw, 22px);
+	overflow-wrap: anywhere;
+}
+
 .statNote {
 	color: #a1a49b;
 	font-size: 9px;
@@ -427,6 +432,10 @@
 
 	.statNote {
 		font-size: 7px;
+	}
+
+	.stat .collectionValue {
+		font-size: 12px;
 	}
 
 	.sortButton span {

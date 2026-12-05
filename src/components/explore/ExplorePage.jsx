@@ -7,6 +7,7 @@ import {
 	getTCGdexVariantOptions,
 } from "../../services/tcgdex";
 import { tcgdexLanguages } from "../../data/tcgdexLanguages";
+import VariantArtwork from "../cards/VariantArtwork";
 import styles from "./ExplorePage.module.css";
 import ui from "../../styles/ui.module.css";
 
@@ -17,46 +18,6 @@ const games = [
 ];
 
 const getVariantEntryId = (cardId, variant) => `${cardId}::${variant.key}`;
-
-const getVariantAppearance = (variant) => {
-	const type = (variant.type || "").toLowerCase();
-	const subtype = (variant.subtype || "").toLowerCase();
-	const stamps = Array.isArray(variant.stamp)
-		? variant.stamp
-		: variant.stamp
-			? [variant.stamp]
-			: [];
-	const isReverseHolo = type.includes("reverse");
-	const isHolo = type === "holo" || type.includes("holo");
-	const isShadowless = subtype.includes("shadowless");
-	const isFirstEdition = stamps.some(
-		(stamp) =>
-			stamp.toLowerCase().includes("1st") ||
-			stamp.toLowerCase().includes("first-edition"),
-	);
-	const decal = isFirstEdition
-		? "1ST ED."
-		: isShadowless
-			? "SHADOWLESS"
-			: isReverseHolo
-				? "REV HOLO"
-				: isHolo
-					? "HOLO"
-					: type === "normal" && (!subtype || subtype === "unlimited")
-						? ""
-						: "ALT PRINT";
-
-	return {
-		foilClass: isReverseHolo
-			? styles.reverseFoil
-			: isHolo
-				? styles.holoFoil
-				: "",
-		shadowlessClass: isShadowless ? styles.shadowlessVisual : "",
-		decal,
-		firstEditionClass: isFirstEdition ? styles.firstEditionDecal : "",
-	};
-};
 
 export default function ExplorePage({
 	collectionCards,
@@ -326,7 +287,7 @@ export default function ExplorePage({
 		setSuccess("");
 		try {
 			const cards = selectedCards.map(({ details, variant }) =>
-				createTCGdexCard(details, variant),
+				createTCGdexCard(details, variant, language),
 			);
 			onAddCards(destination, cards);
 			setSelectedVariantIds([]);
@@ -534,7 +495,6 @@ export default function ExplorePage({
 								const alreadyAdded = existingIds.has(entryId);
 								const selected = selectedVariantIds.includes(entryId);
 								const image = card.image || cardVariants.details.image;
-								const appearance = getVariantAppearance(variant);
 								return (
 									<label
 										className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
@@ -554,32 +514,14 @@ export default function ExplorePage({
 											}}
 											aria-label={`Select ${card.name}, ${variant.label}`}
 										/>
-										<span
-											className={`${styles.cardVisual} ${appearance.shadowlessClass}`}>
-											{image ? (
-												<img
-													className={styles.cardImage}
-													src={`${image}/low.webp`}
-													alt=""
-													loading="lazy"
-												/>
-											) : (
+										<VariantArtwork
+											src={image}
+											variant={variant}
+											className={styles.cardVisual}
+											placeholder={
 												<span className={styles.cardImagePlaceholder}>✧</span>
-											)}
-											{appearance.foilClass && (
-												<span
-													className={`${styles.foilOverlay} ${appearance.foilClass}`}
-													aria-hidden="true"
-												/>
-											)}
-											{appearance.decal && (
-												<span
-													className={`${styles.variantDecal} ${appearance.firstEditionClass}`}
-													aria-hidden="true">
-													{appearance.decal}
-												</span>
-											)}
-										</span>
+											}
+										/>
 										<span className={styles.cardInfo}>
 											<strong>{card.name}</strong>
 											<span>#{card.localId}</span>

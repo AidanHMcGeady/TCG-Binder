@@ -51,7 +51,7 @@ export async function searchTCGdexCards(query, signal, language = "en") {
 
 export async function getTCGdexCard(id, language = "en") {
 	const details = await getTCGdexCardDetails(id, language);
-	return createTCGdexCard(details);
+	return createTCGdexCard(details, undefined, language);
 }
 
 export async function getTCGdexCardDetails(id, language = "en", signal) {
@@ -128,19 +128,43 @@ function formatVariantLabel(value = "") {
 		.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
-export function createTCGdexCard(details, variant) {
+function getPrimaryPrice(pricing) {
+	const tcgplayerPrices = Object.values(pricing?.tcgplayer || {}).filter(
+		(value) => value && typeof value === "object",
+	);
+	for (const product of tcgplayerPrices) {
+		const rawPrice = product.marketPrice ?? product.midPrice;
+		const marketPrice = Number(rawPrice);
+		if (rawPrice != null && Number.isFinite(marketPrice))
+			return { value: marketPrice, currency: "USD" };
+	}
+
+	const rawCardmarketPrice =
+		pricing?.cardmarket?.trend ?? pricing?.cardmarket?.avg;
+	const cardmarketPrice = Number(rawCardmarketPrice);
+	return rawCardmarketPrice != null && Number.isFinite(cardmarketPrice)
+		? { value: cardmarketPrice, currency: pricing.cardmarket.unit || "EUR" }
+		: null;
+}
+
+export function createTCGdexCard(details, variant, language = "en") {
 	const setName = details.set?.name || "Unknown set";
 	const cardCount = details.set?.cardCount?.official;
+	const pricing = variant ? variant.pricing || null : details.pricing || null;
+	const primaryPrice = getPrimaryPrice(pricing);
 	return {
 		id: variant ? `${details.id}::${variant.key}` : details.id,
 		tcgdexId: details.id,
+		language,
 		name: details.name,
 		kind:
 			details.category === "Pokemon" ? "Pokémon" : details.category || "Card",
 		set: setName,
 		number: `${details.localId || "?"}${cardCount ? ` / ${cardCount}` : ""}`,
 		rarity: details.rarity || "Unknown",
-		price: null,
+		price: primaryPrice?.value ?? null,
+		priceCurrency: primaryPrice?.currency || null,
+		pricing,
 		image: details.image ? `${details.image}/low.webp` : "",
 		color: "lilac",
 		symbol: "✧",
@@ -150,6 +174,8 @@ export function createTCGdexCard(details, variant) {
 					label: variant.label,
 					type: variant.type,
 					subtype: variant.subtype,
+					stamp: variant.stamp,
+					size: variant.size,
 				}
 			: null,
 	};

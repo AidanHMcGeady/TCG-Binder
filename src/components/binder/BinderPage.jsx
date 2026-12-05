@@ -7,16 +7,31 @@ const cardsPerPage = 9;
 
 export default function BinderPage({
 	cards,
+	binders,
+	activeBinderId,
+	onBinderChange,
+	onCreateBinder,
 	onAddCard,
 	onSelectCard,
 }) {
 	const [page, setPage] = useState(0);
+	const [isCreatingBinder, setIsCreatingBinder] = useState(false);
+	const [binderName, setBinderName] = useState("");
 	const pageCount = Math.max(1, Math.ceil(cards.length / cardsPerPage));
 	const pageCards = cards.slice(page * cardsPerPage, (page + 1) * cardsPerPage);
 
 	useEffect(() => {
 		if (page >= pageCount) setPage(pageCount - 1);
 	}, [page, pageCount]);
+
+	const createBinder = (event) => {
+		event.preventDefault();
+		const name = binderName.trim();
+		if (!name) return;
+		onCreateBinder(name);
+		setBinderName("");
+		setIsCreatingBinder(false);
+	};
 
 	return (
 		<section className={styles.page}>
@@ -38,9 +53,51 @@ export default function BinderPage({
 				</button>
 			</div>
 
+			<div className={styles.binderTools}>
+				<label>
+					<span>OPEN BINDER</span>
+					<select
+						value={activeBinderId}
+						onChange={(event) => {
+							onBinderChange(event.target.value);
+							setPage(0);
+						}}>
+						{binders.map((binder) => (
+							<option key={binder.id} value={binder.id}>
+								{binder.name}
+							</option>
+						))}
+					</select>
+				</label>
+				<button
+					type="button"
+					className={styles.newBinderButton}
+					onClick={() => setIsCreatingBinder((current) => !current)}>
+					＋ New binder
+				</button>
+			</div>
+			{isCreatingBinder && (
+				<form className={styles.newBinderForm} onSubmit={createBinder}>
+					<label htmlFor="new-binder-name">BINDER NAME</label>
+					<input
+						id="new-binder-name"
+						value={binderName}
+						onChange={(event) => setBinderName(event.target.value)}
+						maxLength={32}
+						placeholder="e.g. Holo collection"
+						autoFocus
+					/>
+					<button type="submit" disabled={!binderName.trim()}>
+						Create binder
+					</button>
+				</form>
+			)}
+
 			<div className={styles.toolbar}>
 				<div>
-					<strong>{cards.length} cards</strong>
+					<strong>
+						{cards.length} {cards.length === 1 ? "card" : "cards"}
+					</strong>
 					<span> · 9-pocket layout</span>
 				</div>
 				<div className={styles.pagination} aria-label="Binder pages">
@@ -66,7 +123,7 @@ export default function BinderPage({
 
 			<div className={styles.binder}>
 				<div className={styles.spine} aria-hidden="true">
-					<span>BINDER</span>
+					<span>{binders.find((binder) => binder.id === activeBinderId)?.name || "BINDER"}</span>
 					<i>✳</i>
 				</div>
 				<div className={styles.pockets}>
@@ -92,7 +149,8 @@ export default function BinderPage({
 				</div>
 			</div>
 			<p className={styles.note}>
-				Showing {pageCards.length} of {cards.length} cards in your collection.
+				Showing {pageCards.length} of {cards.length}{" "}
+				{cards.length === 1 ? "card" : "cards"} in your collection.
 			</p>
 		</section>
 	);
