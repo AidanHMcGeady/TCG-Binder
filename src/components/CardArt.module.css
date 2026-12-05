@@ -1,0 +1,161 @@
+.tile {
+	aspect-ratio: 0.77;
+	background: #e3ebe0;
+	border: 0;
+	border-radius: 6px;
+	display: block;
+	overflow: hidden;
+	padding: 0;
+	position: relative;
+	width: 100%;
+}
+
+.detail {
+	aspect-ratio: 1.2;
+	border-radius: 6px;
+	margin: 0 0 23px;
+	overflow: hidden;
+	position: relative;
+}
+
+.hasImage {
+	align-items: center;
+	background: #eeefe9;
+	display: flex;
+	justify-content: center;
+}
+
+.hasImage img {
+	height: 100%;
+	object-fit: contain;
+	width: 100%;
+}
+
+.detail.hasImage {
+	aspect-ratio: 0.77;
+}
+
+.frame {
+	border: 1px solid rgba(255, 255, 255, 0.55);
+	border-radius: 4px;
+	inset: 7px;
+	position: absolute;
+}
+
+.symbol {
+	color: rgba(255, 255, 255, 0.88);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: clamp(52px, 6vw, 82px);
+	left: 50%;
+	position: absolute;
+	text-shadow: 0 2px 18px rgba(0, 0, 0, 0.12);
+	top: 45%;
+	transform: translate(-50%, -50%);
+	transition: transform 0.3s;
+}
+
+.tile:hover .symbol {
+	transform: translate(-50%, -50%) scale(1.09) rotate(-5deg);
+}
+
+.caption {
+	bottom: 15px;
+	color: rgba(255, 255, 255, 0.85);
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 12px;
+	font-style: italic;
+	left: 0;
+	position: absolute;
+	right: 0;
+	text-align: center;
+}
+
+.number {
+	bottom: 10px;
+	color: rgba(255, 255, 255, 0.65);
+	font-size: 7px;
+	position: absolute;
+	right: 12px;
+}
+
+.forest {
+	background: radial-gradient(
+		ellipse at 48% 43%,
+		#9eb791 0,
+		#739174 35%,
+		#415e4c 100%
+	);
+}
+
+.sun {
+	background: radial-gradient(
+		ellipse at 50% 43%,
+		#f0cf83 0,
+		#dba36a 42%,
+		#9b6849 100%
+	);
+}
+
+.ocean {
+	background: radial-gradient(
+		ellipse at 46% 38%,
+		#b1d1c9 0,
+		#719e9c 43%,
+		#466b78 100%
+	);
+}
+
+.ember {
+	background: radial-gradient(
+		ellipse at 50% 42%,
+		#e8ad73 0,
+		#c57856 42%,
+		#784e4c 100%
+	);
+}
+
+.moss {
+	background: radial-gradient(
+		ellipse at 52% 40%,
+		#bbbf8b 0,
+		#89926d 42%,
+		#536558 100%
+	);
+}
+
+.moon {
+	background: radial-gradient(
+		ellipse at 50% 38%,
+		#c3bfd1 0,
+		#9295ac 43%,
+		#535f73 100%
+	);
+}
+
+.sky {
+	background: radial-gradient(
+		ellipse at 50% 40%,
+		#c0d8d1 0,
+		#80a9aa 43%,
+		#557581 100%
+	);
+}
+
+.lilac {
+	background: radial-gradient(
+		ellipse at 50% 40%,
+		#d2c2d0 0,
+		#a28ea8 43%,
+		#6f667d 100%
+	);
+}
+
+.detail .symbol {
+	font-size: 68px;
+}
+
+@media (max-width: 760px) {
+	.symbol {
+		font-size: clamp(58px, 16vw, 80px);
+	}
+}

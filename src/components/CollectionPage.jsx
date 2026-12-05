@@ -1,5 +1,7 @@
 import React from "react";
 import Card from "./Card";
+import styles from "./CollectionPage.module.css";
+import ui from "../styles/ui.module.css";
 
 export default function CollectionPage({
 	cards,
@@ -15,52 +17,54 @@ export default function CollectionPage({
 	onSort,
 }) {
 	return (
-		<section className="collection-view">
-			<div className="page-heading">
+		<section className={styles.collectionView}>
+			<div className={styles.pageHeading}>
 				<div>
-					<div className="eyebrow">
-						<span className="eyebrow-line" />
+					<div className={ui.eyebrow}>
+						<span className={ui.eyebrowLine} />
 						YOUR PERSONAL ARCHIVE
 					</div>
-					<h1>
+					<h1 className={styles.heading}>
 						A collection
-						<br className="mobile-break" /> in progress<span>.</span>
+						<br className={styles.mobileBreak} /> in progress<span>.</span>
 					</h1>
-					<p className="intro">Every card has a story. Keep yours together.</p>
+					<p className={styles.intro}>
+						Every card has a story. Keep yours together.
+					</p>
 				</div>
-				<button className="add-button" onClick={onAddCard}>
+				<button className={ui.addButton} onClick={onAddCard}>
 					<span>＋</span> Add a card
 				</button>
 			</div>
 
-			<div className="stats-row">
-				<div className="stat">
-					<span className="stat-label">TOTAL CARDS</span>
+			<div className={styles.statsRow}>
+				<div className={styles.stat}>
+					<span className={styles.statLabel}>TOTAL CARDS</span>
 					<strong>{String(cards.length).padStart(2, "0")}</strong>
-					<span className="stat-note">across your binder</span>
+					<span className={styles.statNote}>across your binder</span>
 				</div>
-				<div className="stat">
-					<span className="stat-label">COLLECTION VALUE</span>
+				<div className={styles.stat}>
+					<span className={styles.statLabel}>COLLECTION VALUE</span>
 					<strong>
 						$
 						{cards
 							.reduce((total, card) => total + Number(card.price), 0)
 							.toFixed(2)}
 					</strong>
-					<span className="stat-note">estimated market value</span>
+					<span className={styles.statNote}>estimated market value</span>
 				</div>
-				<div className="stat">
-					<span className="stat-label">FAVORITES</span>
+				<div className={styles.stat}>
+					<span className={styles.statLabel}>FAVORITES</span>
 					<strong>
 						{String(cards.filter((card) => card.favorite).length).padStart(
 							2,
 							"0",
 						)}
 					</strong>
-					<span className="stat-note">the ones you treasure</span>
+					<span className={styles.statNote}>the ones you treasure</span>
 				</div>
-				<div className="stat stat-decoration">
-					<span className="decoration-mark">✳</span>
+				<div className={`${styles.stat} ${styles.statDecoration}`}>
+					<span className={styles.decorationMark}>✳</span>
 					<span>
 						Collected with
 						<br />a little intention.
@@ -68,12 +72,12 @@ export default function CollectionPage({
 				</div>
 			</div>
 
-			<div className="collection-toolbar">
-				<div className="toolbar-title">
+			<div className={styles.collectionToolbar}>
+				<div className={styles.toolbarTitle}>
 					<h2>Your cards</h2>
 					<span>{visibleCards.length} cards</span>
 				</div>
-				<label className="search-box">
+				<label className={styles.searchBox}>
 					<span aria-hidden="true">⌕</span>
 					<input
 						value={search}
@@ -89,25 +93,25 @@ export default function CollectionPage({
 					<kbd>⌘ K</kbd>
 				</label>
 			</div>
-			<div className="filter-row" role="tablist" aria-label="Filter cards">
+			<div className={styles.filterRow} role="tablist" aria-label="Filter cards">
 				{filters.map((filter) => (
 					<button
 						key={filter}
 						role="tab"
 						aria-selected={activeFilter === filter}
-						className={`filter-chip ${activeFilter === filter ? "active" : ""}`}
+						className={`${styles.filterChip} ${activeFilter === filter ? styles.active : ""}`}
 						onClick={() => onFilterChange(filter)}>
 						{filter === "Favorites" && <span>♡</span>}
 						{filter}
 					</button>
 				))}
-				<button className="sort-button" onClick={onSort}>
+				<button className={styles.sortButton} onClick={onSort}>
 					↕ <span>Sort by name</span>
 				</button>
 			</div>
 
 			{visibleCards.length > 0 ? (
-				<div className="card-grid">
+				<div className={styles.cardGrid}>
 					{visibleCards.map((card) => (
 						<Card
 							key={card.id}
@@ -118,7 +122,7 @@ export default function CollectionPage({
 					))}
 				</div>
 			) : (
-				<div className="empty-state">
+				<div className={styles.emptyState}>
 					<span>⌕</span>
 					<h3>No cards found</h3>
 					<p>Try another search or choose a different filter.</p>
@@ -131,7 +135,7 @@ export default function CollectionPage({
 					</button>
 				</div>
 			)}
-			<footer className="page-footer">
+			<footer className={styles.pageFooter}>
 				<span>Made for the love of collecting</span>
 				<span>
 					Showing {visibleCards.length} of {cards.length} cards <i>✳</i>

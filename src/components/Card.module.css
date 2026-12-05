@@ -1,0 +1,99 @@
+.cardItem {
+	min-width: 0;
+}
+
+.cardMeta {
+	align-items: flex-start;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 10px;
+}
+
+.cardName {
+	background: none;
+	border: 0;
+	color: #3e473e;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: -0.1px;
+	overflow: hidden;
+	padding: 0;
+	text-align: left;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	width: 100%;
+}
+
+.cardMeta > div {
+	min-width: 0;
+}
+
+.cardMeta p {
+	color: #9b9e95;
+	font-size: 8px;
+	margin: 4px 0 0;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.favoriteButton {
+	background: transparent;
+	border: 0;
+	color: #b9bcb4;
+	font-size: 15px;
+	line-height: 1;
+	margin: -2px -3px 0 4px;
+	padding: 2px;
+}
+
+.isFavorite {
+	color: #b57963;
+}
+
+.cardFooter {
+	align-items: center;
+	display: flex;
+	justify-content: space-between;
+	margin-top: 9px;
+}
+
+.rarity {
+	align-items: center;
+	color: #979b92;
+	display: flex;
+	font-size: 8px;
+	gap: 5px;
+}
+
+.rarity i {
+	background: #a4ac99;
+	border-radius: 50%;
+	height: 5px;
+	width: 5px;
+}
+
+.rarity-mythic i {
+	background: #c28a57;
+}
+
+.rarity-rare i {
+	background: #8d9f7e;
+}
+
+.rarity-uncommon i {
+	background: #7d9ba0;
+}
+
+.cardPrice {
+	color: #59665a;
+	font-size: 9px;
+	font-weight: 600;
+}
+
+@media (max-width: 760px) {
+	.cardName {
+		font-size: 11px;
+	}
+}

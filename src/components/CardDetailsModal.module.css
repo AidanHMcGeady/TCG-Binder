@@ -1,0 +1,21 @@
+.detailModal {
+	max-width: 355px;
+}
+
+.detailValue {
+	align-items: center;
+	border-bottom: 1px solid #e8e9e2;
+	border-top: 1px solid #e8e9e2;
+	color: #8d9388;
+	display: flex;
+	font-size: 10px;
+	justify-content: space-between;
+	padding: 13px 0;
+}
+
+.detailValue strong {
+	color: #405344;
+	font-family: "Playfair Display", Georgia, serif;
+	font-size: 17px;
+	font-weight: 500;
+}

@@ -1,64 +1,70 @@
 import React from "react";
 
+import styles from "./Sidebar.module.css";
+
 export default function Sidebar({ cardCount, onShowFavorites }) {
 	return (
-		<aside className="sidebar">
-			<a className="brand" href="#" aria-label="Binder home">
-				<span className="brand-mark">
+		<aside className={styles.sidebar}>
+			<a className={styles.brand} href="#" aria-label="Binder home">
+				<span className={styles.brandMark}>
 					<span />
 				</span>
 				<span>
-					binder<span className="brand-period">.</span>
+					binder<span className={styles.brandPeriod}>.</span>
 				</span>
 			</a>
-			<div className="sidebar-label">LIBRARY</div>
-			<nav className="side-nav" aria-label="Main navigation">
-				<a className="side-link selected" href="#collection">
-					<span className="nav-icon">▦</span>Collection
-					<span className="nav-count">{cardCount}</span>
+			<div className={styles.sidebarLabel}>LIBRARY</div>
+			<nav className={styles.sideNav} aria-label="Main navigation">
+				<a
+					className={`${styles.sideLink} ${styles.selected}`}
+					href="#collection">
+					<span className={styles.navIcon}>▦</span>Collection
+					<span className={styles.navCount}>{cardCount}</span>
 				</a>
 				<a
-					className="side-link"
+					className={styles.sideLink}
 					href="#collection"
 					onClick={onShowFavorites}>
-					<span className="nav-icon">♡</span>Favorites
+					<span className={styles.navIcon}>♡</span>Favorites
 				</a>
 			</nav>
-			<div className="sidebar-label sets-label">YOUR SETS</div>
-			<div className="set-link">
-				<span className="set-dot dot-green" />
+			<div className={`${styles.sidebarLabel} ${styles.setsLabel}`}>
+				YOUR SETS
+			</div>
+			<div className={styles.setLink}>
+				<span className={`${styles.setDot} ${styles.dotGreen}`} />
 				Wilds of Eldergrove<span>2</span>
 			</div>
-			<div className="set-link">
-				<span className="set-dot dot-blue" />
+			<div className={styles.setLink}>
+				<span className={`${styles.setDot} ${styles.dotBlue}`} />
 				Tides of Aether<span>2</span>
 			</div>
-			<div className="set-link">
-				<span className="set-dot dot-orange" />
+			<div className={styles.setLink}>
+				<span className={`${styles.setDot} ${styles.dotOrange}`} />
 				Ashen Realms<span>2</span>
 			</div>
-			<div className="set-link">
-				<span className="set-dot dot-purple" />
+			<div className={styles.setLink}>
+				<span className={`${styles.setDot} ${styles.dotPurple}`} />
 				Dawnfall<span>2</span>
 			</div>
-			<div className="sidebar-bottom">
-				<div className="storage-card">
-					<div className="storage-heading">
+			<div className={styles.sidebarBottom}>
+				<div className={styles.storageCard}>
+					<div className={styles.storageHeading}>
 						<span>Binder space</span>
 						<span>08 / 36</span>
 					</div>
-					<div className="storage-track">
+					<div className={styles.storageTrack}>
 						<span />
 					</div>
 					<p>Your collection is taking shape.</p>
 				</div>
-				<div className="profile">
-					<div className="avatar">S</div>
-					<div>
+				<div className={styles.profile}>
+					<div className={styles.avatar}>S</div>
+					<div className={styles.profileInfo}>
 						<strong>Sam Rivera</strong>
 						<span>Collector</span>
 					</div>
-					<span className="profile-menu">···</span>
+					<span className={styles.profileMenu}>···</span>
 				</div>
 			</div>
 		</aside>

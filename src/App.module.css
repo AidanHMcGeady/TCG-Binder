@@ -1,0 +1,102 @@
+.appShell {
+	min-height: 100vh;
+}
+
+.mainContent {
+	margin-left: 244px;
+	min-height: 100vh;
+}
+
+.topbar {
+	align-items: center;
+	border-bottom: 1px solid #eaeae5;
+	display: flex;
+	height: 61px;
+	justify-content: space-between;
+	padding: 0 57px;
+}
+
+.breadcrumb {
+	color: #a1a39a;
+	font-size: 10px;
+}
+
+.breadcrumb span {
+	color: #c7c9c1;
+	margin: 0 9px;
+}
+
+.breadcrumb strong {
+	color: #60665c;
+	font-weight: 500;
+}
+
+.topbarRight {
+	align-items: center;
+	display: flex;
+	gap: 22px;
+}
+
+.syncStatus {
+	color: #949990;
+	font-size: 9px;
+}
+
+.syncStatus i {
+	background: #80a785;
+	border-radius: 50%;
+	display: inline-block;
+	height: 5px;
+	margin: 0 5px 1px 0;
+	width: 5px;
+}
+
+.helpButton {
+	background: transparent;
+	border: 1px solid #dedfd8;
+	border-radius: 50%;
+	color: #777d73;
+	font-size: 10px;
+	height: 20px;
+	line-height: 1;
+	padding: 0;
+	width: 20px;
+}
+
+@media (min-width: 1500px) {
+	.topbar {
+		padding-left: 75px;
+		padding-right: 75px;
+	}
+}
+
+@media (max-width: 1100px) {
+	.mainContent {
+		margin-left: 205px;
+	}
+
+	.topbar {
+		padding: 0 35px;
+	}
+}
+
+@media (max-width: 760px) {
+	.mainContent {
+		margin: 58px 0 0;
+	}
+
+	.topbar {
+		height: 45px;
+		padding: 0 19px;
+	}
+
+	.syncStatus {
+		display: none;
+	}
+}
+
+@media (max-width: 380px) {
+	.topbarRight {
+		gap: 10px;
+	}
+}

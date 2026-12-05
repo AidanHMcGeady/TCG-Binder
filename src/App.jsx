@@ -4,6 +4,7 @@ import CollectionPage from "./components/CollectionPage";
 import Sidebar from "./components/Sidebar";
 import TCGdexSearchModal from "./components/TCGdexSearchModal";
 import { starterCards } from "./data/starterCards";
+import styles from "./App.module.css";
 
 export default function App() {
 	const [cards, setCards] = useState(starterCards);
@@ -50,21 +51,21 @@ export default function App() {
 	};
 
 	return (
-		<div className="app-shell">
+		<div className={styles.appShell}>
 			<Sidebar
 				cardCount={cards.length}
 				onShowFavorites={() => setActiveFilter("Favorites")}
 			/>
-			<main className="main-content" id="collection">
-				<header className="topbar">
-					<div className="breadcrumb">
+			<main className={styles.mainContent} id="collection">
+				<header className={styles.topbar}>
+					<div className={styles.breadcrumb}>
 						Library <span>/</span> <strong>Collection</strong>
 					</div>
-					<div className="topbar-right">
-						<span className="sync-status">
+					<div className={styles.topbarRight}>
+						<span className={styles.syncStatus}>
 							<i /> All changes saved
 						</span>
-						<button className="help-button" aria-label="Help">
+						<button className={styles.helpButton} aria-label="Help">
 							?
 						</button>
 					</div>

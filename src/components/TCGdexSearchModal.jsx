@@ -1,5 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { getTCGdexCard, searchTCGdexCards } from "../services/tcgdex";
+import modalStyles from "./Modal.module.css";
+import styles from "./TCGdexSearchModal.module.css";
+import ui from "../styles/ui.module.css";
 
 export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 	const [query, setQuery] = useState("");
@@ -68,32 +71,32 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 
 	return (
 		<div
-			className="modal-backdrop"
+			className={modalStyles.backdrop}
 			onMouseDown={(event) => {
 				if (event.target === event.currentTarget) onClose();
 			}}>
 			<section
-				className="modal"
+				className={modalStyles.modal}
 				role="dialog"
 				aria-modal="true"
 				aria-labelledby="add-title">
 				<button
-					className="modal-close"
+					className={modalStyles.close}
 					onClick={onClose}
 					aria-label="Close dialog">
 					×
 				</button>
-				<div className="eyebrow">
-					<span className="eyebrow-line" />
+				<div className={ui.eyebrow}>
+					<span className={ui.eyebrowLine} />
 					TCGDEX CARD DATABASE
 				</div>
 				<h2 id="add-title">
 					Find a card<span>.</span>
 				</h2>
-				<p className="modal-copy">
+				<p className={ui.modalCopy}>
 					Search Pokémon TCG cards and add one to your binder.
 				</p>
-				<label className="tcgdex-search">
+				<label className={styles.search}>
 					<span aria-hidden="true">⌕</span>
 					<input
 						value={query}
@@ -102,22 +105,24 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 						autoFocus
 					/>
 				</label>
-				<div className="tcgdex-results" aria-live="polite">
+				<div className={styles.results} aria-live="polite">
 					{query.trim().length < 2 && (
-						<p className="tcgdex-hint">Enter at least 2 characters to search.</p>
+						<p className={styles.hint}>
+							Enter at least 2 characters to search.
+						</p>
 					)}
 					{status === "loading" && (
-						<p className="tcgdex-hint">Searching TCGdex…</p>
+						<p className={styles.hint}>Searching TCGdex…</p>
 					)}
 					{status === "ready" && results.length === 0 && (
-						<p className="tcgdex-hint">
+						<p className={styles.hint}>
 							No matching cards found. Try another name.
 						</p>
 					)}
 					{results.map((result) => {
 						const inBinder = cards.some((card) => card.id === result.id);
 						return (
-							<div className="tcgdex-result" key={result.id}>
+							<div className={styles.result} key={result.id}>
 								{result.image ? (
 									<img
 										src={`${result.image}/low.webp`}
@@ -125,16 +130,16 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 										loading="lazy"
 									/>
 								) : (
-									<span className="tcgdex-image-placeholder">✧</span>
+									<span className={styles.imagePlaceholder}>✧</span>
 								)}
-								<div className="tcgdex-result-info">
+								<div className={styles.resultInfo}>
 									<strong>{result.name}</strong>
 									<span>
 										{result.id} · #{result.localId}
 									</span>
 								</div>
 								<button
-									className="tcgdex-add"
+									className={styles.add}
 									onClick={() => addCard(result)}
 									disabled={inBinder || addingCardId !== null}>
 									{inBinder
@@ -147,13 +152,13 @@ export default function TCGdexSearchModal({ cards, onAddCard, onClose }) {
 						);
 					})}
 					{error && (
-						<p className="form-error" role="alert">
+						<p className={ui.formError} role="alert">
 							{error}
 						</p>
 					)}
 				</div>
 				<a
-					className="tcgdex-credit"
+					className={styles.credit}
 					href="https://tcgdex.dev"
 					target="_blank"
 					rel="noreferrer">

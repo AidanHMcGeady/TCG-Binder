@@ -1,34 +1,39 @@
 import React from "react";
+import artStyles from "./CardArt.module.css";
+import styles from "./Card.module.css";
 
 export default function Card({ card, onFavorite, onSelect }) {
+	const rarityModifier =
+		styles[`rarity-${card.rarity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`];
+
 	return (
-		<article className="card-item">
+		<article className={styles.cardItem}>
 			<button
-				className={`card-art ${card.image ? "has-image" : `art-${card.color}`}`}
+				className={`${artStyles.tile} ${card.image ? artStyles.hasImage : artStyles[card.color] || ""}`}
 				onClick={() => onSelect(card)}
 				aria-label={`View ${card.name}`}>
 				{card.image ? (
 					<img src={card.image} alt="" loading="lazy" />
 				) : (
 					<>
-						<span className="art-frame" />
-						<span className="art-symbol" aria-hidden="true">
+						<span className={artStyles.frame} />
+						<span className={artStyles.symbol} aria-hidden="true">
 							{card.symbol}
 						</span>
-						<span className="art-caption">{card.kind}</span>
-						<span className="card-number">{card.number}</span>
+						<span className={artStyles.caption}>{card.kind}</span>
+						<span className={artStyles.number}>{card.number}</span>
 					</>
 				)}
 			</button>
-			<div className="card-meta">
+			<div className={styles.cardMeta}>
 				<div>
-					<button className="card-name" onClick={() => onSelect(card)}>
+					<button className={styles.cardName} onClick={() => onSelect(card)}>
 						{card.name}
 					</button>
 					<p>{card.set}</p>
 				</div>
 				<button
-					className={`favorite-button ${card.favorite ? "is-favorite" : ""}`}
+					className={`${styles.favoriteButton} ${card.favorite ? styles.isFavorite : ""}`}
 					onClick={() => onFavorite(card.id)}
 					aria-label={
 						card.favorite
@@ -39,13 +44,12 @@ export default function Card({ card, onFavorite, onSelect }) {
 					{card.favorite ? "♥" : "♡"}
 				</button>
 			</div>
-			<div className="card-footer">
-				<span
-					className={`rarity rarity-${card.rarity.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}>
+			<div className={styles.cardFooter}>
+				<span className={`${styles.rarity} ${rarityModifier || ""}`}>
 					<i />
 					{card.rarity}
 				</span>
-				<span className="card-price">
+				<span className={styles.cardPrice}>
 					{card.price == null ? "—" : `$${Number(card.price).toFixed(2)}`}
 				</span>
 			</div>
