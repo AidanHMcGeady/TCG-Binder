@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import Card from "../cards/Card";
 import CardGridControls from "../cards/CardGridControls";
-import { getUniqueCardValues, sortCards } from "../cards/cardGridUtils";
+import { sortCards } from "../cards/cardGridUtils";
 import styles from "./WatchlistPage.module.css";
 import ui from "../../styles/ui.module.css";
 
@@ -14,92 +14,24 @@ export default function WatchlistPage({
 	onSelectCard,
 }) {
 	const [search, setSearch] = useState("");
-	const [kindFilter, setKindFilter] = useState("all");
-	const [rarityFilter, setRarityFilter] = useState("all");
-	const [setFilter, setSetFilter] = useState("all");
-	const [variantFilter, setVariantFilter] = useState("all");
-	const [sortBy, setSortBy] = useState("name-asc");
-	const filters = [
-		{
-			id: "kind",
-			label: "Type",
-			value: kindFilter,
-			onChange: setKindFilter,
-			options: [
-				{ value: "all", label: "All types" },
-				...getUniqueCardValues(cards, (card) => card.kind).map((value) => ({
-					value,
-					label: value,
-				})),
-			],
-		},
-		{
-			id: "rarity",
-			label: "Rarity",
-			value: rarityFilter,
-			onChange: setRarityFilter,
-			options: [
-				{ value: "all", label: "All rarities" },
-				...getUniqueCardValues(cards, (card) => card.rarity).map((value) => ({
-					value,
-					label: value,
-				})),
-			],
-		},
-		{
-			id: "set",
-			label: "Set",
-			value: setFilter,
-			onChange: setSetFilter,
-			options: [
-				{ value: "all", label: "All sets" },
-				...getUniqueCardValues(cards, (card) => card.set).map((value) => ({
-					value,
-					label: value,
-				})),
-			],
-		},
-		{
-			id: "variant",
-			label: "Print",
-			value: variantFilter,
-			onChange: setVariantFilter,
-			options: [
-				{ value: "all", label: "All prints" },
-				...getUniqueCardValues(
-					cards,
-					(card) => card.variant?.label || "Standard",
-				).map((value) => ({ value, label: value })),
-			],
-		},
-	];
+	const [sortBy, setSortBy] = useState("number-asc");
 	const visibleCards = useMemo(() => {
 		const query = search.trim().toLowerCase();
-		const filtered = cards.filter((card) => {
-			return (
-				(kindFilter === "all" || card.kind === kindFilter) &&
-				(rarityFilter === "all" || card.rarity === rarityFilter) &&
-				(setFilter === "all" || card.set === setFilter) &&
-				(variantFilter === "all" ||
-					(card.variant?.label || "Standard") === variantFilter) &&
-				(!query ||
-					`${card.name} ${card.set} ${card.kind} ${card.variant?.label || ""}`
-						.toLowerCase()
-						.includes(query))
-			);
-		});
+		const filtered = cards.filter(
+			(card) =>
+				!query ||
+				`${card.name} ${card.set} ${card.kind} ${card.variant?.label || ""}`
+					.toLowerCase()
+					.includes(query),
+		);
 		return sortCards(filtered, sortBy);
-	}, [cards, kindFilter, rarityFilter, setFilter, variantFilter, search, sortBy]);
+	}, [cards, search, sortBy]);
 	const gridStyle =
 		columns === "auto"
 			? undefined
 			: { gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` };
-	const resetFilters = () => {
+	const clearSearch = () => {
 		setSearch("");
-		setKindFilter("all");
-		setRarityFilter("all");
-		setSetFilter("all");
-		setVariantFilter("all");
 	};
 
 	return (
@@ -156,7 +88,6 @@ export default function WatchlistPage({
 						onColumnsChange={onColumnsChange}
 						sortBy={sortBy}
 						onSortChange={setSortBy}
-						filters={filters}
 					/>
 					{visibleCards.length > 0 ? (
 						<div className={styles.grid} style={gridStyle}>
@@ -178,10 +109,10 @@ export default function WatchlistPage({
 					) : (
 						<div className={styles.emptyState}>
 							<span>⌕</span>
-							<h2>No cards match these filters.</h2>
-							<p>Adjust your search or clear the selected filters.</p>
-							<button className={ui.addButton} onClick={resetFilters}>
-								Clear filters
+							<h2>No cards match this search.</h2>
+							<p>Try another search.</p>
+							<button className={ui.addButton} onClick={clearSearch}>
+								Clear search
 							</button>
 						</div>
 					)}

@@ -18,24 +18,6 @@ export const exploreSortOptions = sortOptions.filter(
 		!option.value.startsWith("price") && option.value !== "set-asc",
 );
 
-export function getUniqueCardValues(cards, getValue) {
-	return [
-		...new Set(
-			cards
-				.map(getValue)
-				.filter((value) => value != null && String(value).trim()),
-		),
-	].sort(collator.compare);
-}
-
-export function getVariantPrintType(variant) {
-	const type = (variant?.type || "").toLowerCase();
-	if (type.includes("reverse")) return "reverse";
-	if (type.includes("holo")) return "holo";
-	if (type.includes("normal")) return "normal";
-	return "other";
-}
-
 export function sortCards(cards, sortBy) {
 	const sortedCards = [...cards];
 	const compareByName = (first, second) =>

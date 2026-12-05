@@ -10,7 +10,6 @@ export default function CardGridControls({
 	sortBy,
 	onSortChange,
 	sortChoices = sortOptions,
-	filters = [],
 }) {
 	return (
 		<div className={styles.controls} aria-label="Card grid controls">
@@ -42,21 +41,6 @@ export default function CardGridControls({
 				</select>
 			</label>
 
-			{filters.map((filter) => (
-				<label className={styles.field} key={filter.id}>
-					<span>{filter.label}</span>
-					<select
-						aria-label={`Filter by ${filter.label.toLowerCase()}`}
-						value={filter.value}
-						onChange={(event) => filter.onChange(event.target.value)}>
-						{filter.options.map((option) => (
-							<option key={option.value} value={option.value}>
-								{option.label}
-							</option>
-						))}
-					</select>
-				</label>
-			))}
 		</div>
 	);
 }

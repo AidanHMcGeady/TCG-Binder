@@ -10,8 +10,6 @@ import { tcgdexLanguages } from "../../data/tcgdexLanguages";
 import CardGridControls from "../cards/CardGridControls";
 import {
 	exploreSortOptions,
-	getUniqueCardValues,
-	getVariantPrintType,
 	sortCards,
 } from "../cards/cardGridUtils";
 import VariantArtwork from "../cards/VariantArtwork";
@@ -41,10 +39,7 @@ export default function ExplorePage({
 	const [setCards, setSetCards] = useState([]);
 	const [cardsStatus, setCardsStatus] = useState("idle");
 	const [query, setQuery] = useState("");
-	const [categoryFilter, setCategoryFilter] = useState("all");
-	const [rarityFilter, setRarityFilter] = useState("all");
-	const [variantFilter, setVariantFilter] = useState("all");
-	const [sortBy, setSortBy] = useState("name-asc");
+	const [sortBy, setSortBy] = useState("number-asc");
 	const [destination, setDestination] = useState("collection");
 	const [variantData, setVariantData] = useState({});
 	const [selectedVariantIds, setSelectedVariantIds] = useState([]);
@@ -106,9 +101,6 @@ export default function ExplorePage({
 		setSetCards([]);
 		setVariantData({});
 		setSelectedVariantIds([]);
-		setCategoryFilter("all");
-		setRarityFilter("all");
-		setVariantFilter("all");
 		setPage(0);
 		setError("");
 		setSuccess("");
@@ -146,75 +138,20 @@ export default function ExplorePage({
 	const filteredCards = useMemo(() => {
 		const normalizedQuery = query.trim().toLowerCase();
 		const filtered = setCards.filter(
-			(card) => {
-				const matchesCategory =
-					categoryFilter === "all" || card.category === categoryFilter;
-				const matchesRarity =
-					rarityFilter === "all" || card.rarity === rarityFilter;
-				const matchesQuery =
-					!normalizedQuery ||
-					`${card.name} ${card.localId}`
-						.toLowerCase()
-						.includes(normalizedQuery);
-				return matchesCategory && matchesRarity && matchesQuery;
-			},
+			(card) =>
+				!normalizedQuery ||
+				`${card.name} ${card.localId}`
+					.toLowerCase()
+					.includes(normalizedQuery),
 		);
 		return sortCards(filtered, sortBy);
-	}, [setCards, query, categoryFilter, rarityFilter, sortBy]);
+	}, [setCards, query, sortBy]);
 	const pageCount = Math.max(1, Math.ceil(filteredCards.length / pageSize));
 	const visibleCards = useMemo(
 		() => filteredCards.slice(page * pageSize, (page + 1) * pageSize),
 		[filteredCards, page],
 	);
 	const selectedSet = sets.find((set) => set.id === selectedSetId);
-	const gridFilters = [
-		{
-			id: "category",
-			label: "Type",
-			value: categoryFilter,
-			onChange: (value) => {
-				setCategoryFilter(value);
-				setPage(0);
-			},
-			options: [
-				{ value: "all", label: "All types" },
-				...getUniqueCardValues(setCards, (card) => card.category).map(
-					(value) => ({
-						value,
-						label: value === "Pokemon" ? "Pokémon" : value,
-					}),
-				),
-			],
-		},
-		{
-			id: "rarity",
-			label: "Rarity",
-			value: rarityFilter,
-			onChange: (value) => {
-				setRarityFilter(value);
-				setPage(0);
-			},
-			options: [
-				{ value: "all", label: "All rarities" },
-				...getUniqueCardValues(setCards, (card) => card.rarity).map(
-					(value) => ({ value, label: value }),
-				),
-			],
-		},
-		{
-			id: "variant",
-			label: "Print",
-			value: variantFilter,
-			onChange: setVariantFilter,
-			options: [
-				{ value: "all", label: "All prints" },
-				{ value: "normal", label: "Normal" },
-				{ value: "holo", label: "Holo" },
-				{ value: "reverse", label: "Reverse holo" },
-				{ value: "other", label: "Other" },
-			],
-		},
-	];
 	const gridStyle =
 		columns === "auto"
 			? undefined
@@ -225,11 +162,6 @@ export default function ExplorePage({
 				const cardVariants = variantData[card.id];
 				if (cardVariants?.status !== "ready") return [];
 				return cardVariants.variants
-					.filter(
-						(variant) =>
-							variantFilter === "all" ||
-							getVariantPrintType(variant) === variantFilter,
-					)
 					.map((variant) => ({
 						card,
 						details: cardVariants.details,
@@ -237,7 +169,7 @@ export default function ExplorePage({
 						entryId: getVariantEntryId(card.id, variant),
 					}));
 			}),
-		[visibleCards, variantData, variantFilter],
+		[visibleCards, variantData],
 	);
 	const selectableVisibleVariants = visibleVariantEntries.filter(
 		(entry) => !existingIds.has(entry.entryId),
@@ -392,11 +324,8 @@ export default function ExplorePage({
 		}
 	};
 
-	const resetGridFilters = () => {
+	const clearSearch = () => {
 		setQuery("");
-		setCategoryFilter("all");
-		setRarityFilter("all");
-		setVariantFilter("all");
 		setPage(0);
 	};
 
@@ -516,8 +445,8 @@ export default function ExplorePage({
 							setPage(0);
 							setSuccess("");
 						}}
-						placeholder="Filter this set..."
-						aria-label="Filter cards in the selected set"
+						placeholder="Search this set..."
+						aria-label="Search cards in the selected set"
 					/>
 				</label>
 			</div>
@@ -527,7 +456,6 @@ export default function ExplorePage({
 				sortBy={sortBy}
 				onSortChange={setSortBy}
 				sortChoices={exploreSortOptions}
-				filters={gridFilters}
 			/>
 
 			<div className={styles.bulkActions}>
@@ -594,69 +522,60 @@ export default function ExplorePage({
 									];
 								}
 
-								return cardVariants.variants
-									.filter(
-										(variant) =>
-											variantFilter === "all" ||
-											getVariantPrintType(variant) === variantFilter,
-									)
-									.map((variant) => {
-										const entryId = getVariantEntryId(card.id, variant);
-										const alreadyAdded = existingIds.has(entryId);
-										const selected = selectedVariantIds.includes(entryId);
-										const image = card.image || cardVariants.details.image;
-										return (
-											<label
-												className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
-												key={entryId}>
-												<input
-													type="checkbox"
-													checked={selected}
-													disabled={alreadyAdded || isAdding}
-													onChange={() => {
-														setSelectedVariantIds((current) =>
-															selected
-																? current.filter((id) => id !== entryId)
-																: [...current, entryId],
-														);
-														setSuccess("");
-														setAddError("");
-													}}
-													aria-label={`Select ${card.name}, ${variant.label}`}
-												/>
-												<VariantArtwork
-													src={image}
-													variant={variant}
-													className={styles.cardVisual}
-													placeholder={
-														<span className={styles.cardImagePlaceholder}>
-															✧
-														</span>
-													}
-												/>
-												<span className={styles.cardInfo}>
-													<strong>{card.name}</strong>
-													<span>#{card.localId}</span>
-													<span className={styles.cardVariantLabel}>
-														{variant.label}
+								return cardVariants.variants.map((variant) => {
+									const entryId = getVariantEntryId(card.id, variant);
+									const alreadyAdded = existingIds.has(entryId);
+									const selected = selectedVariantIds.includes(entryId);
+									const image = card.image || cardVariants.details.image;
+									return (
+										<label
+											className={`${styles.cardOption} ${selected ? styles.cardSelected : ""} ${alreadyAdded ? styles.cardAdded : ""}`}
+											key={entryId}>
+											<input
+												type="checkbox"
+												checked={selected}
+												disabled={alreadyAdded || isAdding}
+												onChange={() => {
+													setSelectedVariantIds((current) =>
+														selected
+															? current.filter((id) => id !== entryId)
+															: [...current, entryId],
+													);
+													setSuccess("");
+													setAddError("");
+												}}
+												aria-label={`Select ${card.name}, ${variant.label}`}
+											/>
+											<VariantArtwork
+												src={image}
+												variant={variant}
+												className={styles.cardVisual}
+												placeholder={
+													<span className={styles.cardImagePlaceholder}>
+														✧
 													</span>
-													{alreadyAdded && (
-														<span className={styles.addedLabel}>Added</span>
-													)}
+												}
+											/>
+											<span className={styles.cardInfo}>
+												<strong>{card.name}</strong>
+												<span>#{card.localId}</span>
+												<span className={styles.cardVariantLabel}>
+													{variant.label}
 												</span>
-											</label>
-										);
-									});
+												{alreadyAdded && (
+													<span className={styles.addedLabel}>Added</span>
+												)}
+											</span>
+										</label>
+									);
+								});
 							})}
 						</div>
 					) : (
 						<div className={styles.emptyState}>
 							<span>⌕</span>
-							<h2>No print versions on this page match this filter.</h2>
-							<p>Choose another print type to see more versions.</p>
-							<button onClick={() => setVariantFilter("all")}>
-								Show all prints
-							</button>
+							<h2>No print versions are available on this page.</h2>
+							<p>Try another card page or set.</p>
 						</div>
 					)}
 					{pageCount > 1 && (
@@ -683,9 +602,9 @@ export default function ExplorePage({
 			{cardsStatus === "ready" && visibleCards.length === 0 && (
 				<div className={styles.emptyState}>
 					<span>⌕</span>
-					<h2>No cards match these filters.</h2>
-					<p>Adjust your search or clear the selected filters.</p>
-					<button onClick={resetGridFilters}>Clear filters</button>
+					<h2>No cards match this search.</h2>
+					<p>Try another card name or number.</p>
+					<button onClick={clearSearch}>Clear search</button>
 				</div>
 			)}
 		</section>

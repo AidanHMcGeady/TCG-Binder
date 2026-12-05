@@ -26,12 +26,8 @@ export default function App() {
 	]);
 	const [activeBinderId, setActiveBinderId] = useState("main");
 	const [page, setPage] = useState("collection");
-	const [activeFilter, setActiveFilter] = useState("All cards");
-	const [collectionRarity, setCollectionRarity] = useState("all");
-	const [collectionSet, setCollectionSet] = useState("all");
-	const [collectionVariant, setCollectionVariant] = useState("all");
-	const [collectionSort, setCollectionSort] = useState("name-asc");
-	const [gridColumns, setGridColumns] = useState("auto");
+	const [collectionSort, setCollectionSort] = useState("number-asc");
+	const [gridColumns, setGridColumns] = useState("5");
 	const [search, setSearch] = useState("");
 	const [searchTarget, setSearchTarget] = useState(null);
 	const [selectedCard, setSelectedCard] = useState(null);
@@ -43,45 +39,19 @@ export default function App() {
 		explore: "Explore",
 	};
 
-	const filters = useMemo(
-		() => ["All cards", ...new Set(cards.map((card) => card.kind))],
-		[cards],
-	);
-
 	const visibleCards = useMemo(
 		() => {
-			const filtered = cards.filter((card) => {
-				const matchesFilter =
-					activeFilter === "All cards" || card.kind === activeFilter;
-				const query = search.trim().toLowerCase();
-				const matchesRarity =
-					collectionRarity === "all" || card.rarity === collectionRarity;
-				const matchesSet = collectionSet === "all" || card.set === collectionSet;
-				const matchesVariant =
-					collectionVariant === "all" ||
-					(card.variant?.label || "Standard") === collectionVariant;
-				return (
-					matchesFilter &&
-					matchesRarity &&
-					matchesSet &&
-					matchesVariant &&
-					(!query ||
-						`${card.name} ${card.set} ${card.kind}`
-							.toLowerCase()
-							.includes(query))
-				);
-			});
-			return sortCards(filtered, collectionSort);
+			const query = search.trim().toLowerCase();
+			const matchingCards = cards.filter(
+				(card) =>
+					!query ||
+					`${card.name} ${card.set} ${card.kind}`
+						.toLowerCase()
+						.includes(query),
+			);
+			return sortCards(matchingCards, collectionSort);
 		},
-		[
-			cards,
-			activeFilter,
-			collectionRarity,
-			collectionSet,
-			collectionVariant,
-			collectionSort,
-			search,
-		],
+		[cards, collectionSort, search],
 	);
 	const activeBinder = binders.find((binder) => binder.id === activeBinderId);
 	const binderCards = useMemo(() => {
@@ -196,27 +166,12 @@ export default function App() {
 						cards={cards}
 						columns={gridColumns}
 						onColumnsChange={setGridColumns}
-						filters={filters}
-						activeFilter={activeFilter}
-						onFilterChange={setActiveFilter}
 						search={search}
 						onSearchChange={setSearch}
 						visibleCards={visibleCards}
 						sortBy={collectionSort}
 						onSortChange={setCollectionSort}
-						rarityFilter={collectionRarity}
-						onRarityFilterChange={setCollectionRarity}
-						setFilter={collectionSet}
-						onSetFilterChange={setCollectionSet}
-						variantFilter={collectionVariant}
-						onVariantFilterChange={setCollectionVariant}
-						onResetFilters={() => {
-							setActiveFilter("All cards");
-							setCollectionRarity("all");
-							setCollectionSet("all");
-							setCollectionVariant("all");
-							setSearch("");
-						}}
+						onClearSearch={() => setSearch("")}
 						onAddCard={() => setSearchTarget("collection")}
 						onSelectCard={setSelectedCard}
 					/>

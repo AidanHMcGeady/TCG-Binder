@@ -188,36 +188,6 @@
 	padding: 0 4px;
 }
 
-.filterRow {
-	align-items: center;
-	display: flex;
-	gap: 7px;
-	margin: 17px 0;
-}
-
-.filterChip {
-	background: transparent;
-	border: 1px solid transparent;
-	border-radius: 5px;
-	color: #8d9188;
-	font-size: 9px;
-	height: 28px;
-	padding: 0 10px;
-}
-
-.filterChip.active {
-	background: #e6ebe3;
-	border-color: #e0e6dd;
-	color: #43604c;
-	font-weight: 600;
-}
-
-.filterChip span {
-	font-size: 13px;
-	margin-right: 4px;
-	vertical-align: -1px;
-}
-
 .cardGrid {
 	display: grid;
 	gap: 27px 22px;
@@ -376,16 +346,6 @@
 		width: 100%;
 	}
 
-	.filterRow {
-		flex-wrap: wrap;
-		gap: 4px;
-		margin: 12px 0;
-	}
-
-	.filterChip {
-		padding: 0 8px;
-	}
-
 	.cardGrid {
 		gap: 21px 12px;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -422,7 +382,4 @@
 		grid-template-columns: 1fr;
 	}
 
-	.filterChip {
-		font-size: 8px;
-	}
 }
