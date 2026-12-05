@@ -197,19 +197,18 @@ export async function fetchCameosForDexIds(dexIds, signal) {
 
 export async function searchCameoCards({
 	dexIds,
-	game,
 	language,
 	availableSets,
 	pokemonName,
 	signal,
 }) {
-	if (game === "pocket" || dexIds.length === 0) return [];
+	if (dexIds.length === 0) return [];
 
 	const [rows, englishSets] = await Promise.all([
 		fetchCameosForDexIds(dexIds, signal),
 		language === "en"
 			? Promise.resolve(availableSets)
-			: fetchTCGdexSets(game, "en", signal),
+			: fetchTCGdexSets("en", signal),
 	]);
 	const englishSetsByName = new Map(
 		englishSets.map((set) => [normalizeText(set.name), set]),

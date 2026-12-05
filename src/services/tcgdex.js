@@ -7,14 +7,7 @@ async function requestTCGdex(path, language, signal) {
 	return response.json();
 }
 
-export async function fetchTCGdexSets(game, language, signal) {
-	if (game === "pocket") {
-		const series = await requestTCGdex("series/tcgp", language, signal);
-		if (!Array.isArray(series.sets))
-			throw new Error("TCGdex returned an unexpected set list.");
-		return series.sets;
-	}
-
+export async function fetchTCGdexSets(language, signal) {
 	const [sets, pocketSeries] = await Promise.all([
 		requestTCGdex("sets", language, signal),
 		requestTCGdex("series/tcgp", language, signal),

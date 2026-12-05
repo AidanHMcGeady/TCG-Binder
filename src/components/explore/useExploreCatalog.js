@@ -22,7 +22,6 @@ export default function useExploreCatalog({
 	watchlistCards,
 	onAddCards,
 }) {
-	const [game, setGame] = useState("tcg");
 	const [language, setLanguage] = useState("en");
 	const [sets, setSets] = useState([]);
 	const [setsStatus, setSetsStatus] = useState("loading");
@@ -58,7 +57,6 @@ export default function useExploreCatalog({
 		setCameoCards([]);
 		setCameoStatus("idle");
 		setCameoError("");
-		if (game === "pocket") setIncludeCameos(false);
 		setVariantData({});
 		setSelectedVariantIds([]);
 		setQuery("");
@@ -67,7 +65,7 @@ export default function useExploreCatalog({
 		setAddError("");
 		setSuccess("");
 
-		fetchTCGdexSets(game, language, controller.signal)
+		fetchTCGdexSets(language, controller.signal)
 			.then((results) => {
 				if (controller.signal.aborted) return;
 				setSets(results);
@@ -91,7 +89,7 @@ export default function useExploreCatalog({
 			variantRequests.current.forEach((request) => request.controller.abort());
 			variantRequests.current.clear();
 		};
-	}, [game, language]);
+	}, [language]);
 
 	useEffect(() => {
 		if (!selectedSetId) {
@@ -198,12 +196,6 @@ export default function useExploreCatalog({
 			setCameoError("");
 			return undefined;
 		}
-		if (game === "pocket") {
-			setCameoCards([]);
-			setCameoStatus("ready");
-			setCameoError("");
-			return undefined;
-		}
 		if (searchStatus !== "ready" || setsStatus !== "ready") {
 			setCameoCards([]);
 			setCameoStatus("loading");
@@ -248,7 +240,6 @@ export default function useExploreCatalog({
 
 			return searchCameoCards({
 				dexIds,
-				game,
 				language,
 				availableSets: sets,
 				pokemonName: normalizedQuery,
@@ -283,7 +274,6 @@ export default function useExploreCatalog({
 		setsStatus,
 		sets,
 		language,
-		game,
 	]);
 
 	const availableCards =
@@ -510,7 +500,6 @@ export default function useExploreCatalog({
 		error,
 		existingIds,
 		filteredCards,
-		game,
 		hasPendingVariantRows,
 		includeCameos,
 		isAdding,
@@ -530,7 +519,6 @@ export default function useExploreCatalog({
 		setIncludeCameos,
 		setDestination,
 		setError,
-		setGame,
 		setLanguage,
 		setPage,
 		setQuery,

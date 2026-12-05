@@ -68,7 +68,6 @@ export default function ExplorePage({
 		error,
 		existingIds,
 		filteredCards,
-		game,
 		hasPendingVariantRows,
 		includeCameos,
 		isAdding,
@@ -88,7 +87,6 @@ export default function ExplorePage({
 		setDestination,
 		setError,
 		setIncludeCameos,
-		setGame,
 		setLanguage,
 		setPage,
 		setQuery,
@@ -184,11 +182,9 @@ export default function ExplorePage({
 			</div>
 
 			<ExploreCatalogControls
-				game={game}
 				language={language}
 				selectedSet={selectedSet}
 				destination={destination}
-				onGameChange={setGame}
 				onLanguageChange={setLanguage}
 				onDestinationChange={changeDestination}
 				onBackToSets={returnToSets}

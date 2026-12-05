@@ -2,17 +2,10 @@ import React from "react";
 import { tcgdexLanguages } from "../../data/tcgdexLanguages";
 import styles from "./ExplorePage.module.css";
 
-const games = [
-	{ id: "tcg", name: "Pokémon TCG" },
-	{ id: "pocket", name: "Pokémon TCG Pocket" },
-];
-
 export default function ExploreCatalogControls({
-	game,
 	language,
 	selectedSet,
 	destination,
-	onGameChange,
 	onLanguageChange,
 	onDestinationChange,
 	onBackToSets,
@@ -20,21 +13,6 @@ export default function ExploreCatalogControls({
 	return (
 		<>
 			<div className={styles.exploreControls}>
-				<div className={styles.gameField}>
-					<span className={styles.fieldLabel}>TCG OPTION</span>
-					<div className={styles.gameOptions} role="tablist" aria-label="TCG option">
-						{games.map((option) => (
-							<button
-								key={option.id}
-								role="tab"
-								aria-selected={game === option.id}
-								className={`${styles.gameOption} ${game === option.id ? styles.active : ""}`}
-								onClick={() => onGameChange(option.id)}>
-								{option.name}
-							</button>
-						))}
-					</div>
-				</div>
 				<label className={styles.selectField}>
 					<span className={styles.fieldLabel}>LANGUAGE</span>
 					<select
