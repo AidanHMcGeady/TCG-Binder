@@ -22,6 +22,7 @@ export async function fetchTCGdexSets(game, language, signal) {
 	if (!Array.isArray(sets) || !Array.isArray(pocketSeries.sets))
 		throw new Error("TCGdex returned an unexpected set list.");
 
+	// The general set endpoint also includes Pocket, so keep the two catalogs distinct.
 	const pocketSetIds = new Set(pocketSeries.sets.map((set) => set.id));
 	return sets.filter((set) => !pocketSetIds.has(set.id));
 }
@@ -153,6 +154,7 @@ export function createTCGdexCard(details, variant, language = "en") {
 	const pricing = variant ? variant.pricing || null : details.pricing || null;
 	const primaryPrice = getPrimaryPrice(pricing);
 	return {
+		// A print variant is a separately collectible item, not just card metadata.
 		id: variant ? `${details.id}::${variant.key}` : details.id,
 		tcgdexId: details.id,
 		language,

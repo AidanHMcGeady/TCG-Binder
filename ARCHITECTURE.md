@@ -1,0 +1,67 @@
+# Project architecture
+
+This project is a small, client-side React application. It has no server or database: React state holds the current collection, watchlist, binders, and page selections until the browser reloads.
+
+## Source layout
+
+```text
+src/
+├── App.jsx                    Page composition and modal coordination
+├── main.jsx                   React entry point and global stylesheet
+├── data/
+│   ├── starterCards.js        Example cards shown in a new session
+│   └── tcgdexLanguages.js     Languages offered in Explore
+├── hooks/
+│   └── useCardLibrary.js      Collection, watchlist, and binder state
+├── services/
+│   └── tcgdex.js              API requests and card/variant normalization
+├── components/
+│   ├── binder/                Fixed 9-pocket binder page
+│   ├── cards/                 Card artwork and shared grid controls
+│   ├── collection/            Collection page
+│   ├── explore/               Catalog controls, print grid, and bulk-add page
+│   │   └── useExploreCatalog.js Set/card loading and variant selection state
+│   ├── layout/                App navigation
+│   ├── modals/                Card details and TCGdex search dialogs
+│   │   └── card-details/      Price, facts, variants, and binder panels
+│   └── watchlist/             Watchlist page
+└── styles/                    Global styles and shared UI module
+```
+
+Component-specific styles live beside their component as CSS Modules. `styles/global.css` contains only the global reset and document-level styles.
+
+## App and library state
+
+`main.jsx` mounts `App`. The app owns the active page, collection search and sort, grid column count, and which modal/card is open. It delegates library operations to `useCardLibrary`, then passes data and callbacks to the page components.
+
+`useCardLibrary` owns the cards, watchlist, binders, and active binder. A card has a unique ID for its specific print; binder records store those IDs rather than copying the card data. Removing a card from the collection also removes its ID from every binder. Bulk additions skip cards already in the destination.
+
+Explore-specific API requests, filtering, pagination, and bulk-selection state live in `useExploreCatalog`. The page component composes that hook with the catalog controls and print grid.
+
+The Collection and Watchlist grids can change their column count and sort order. The default grid is five columns. The Binder intentionally uses a separate, fixed 3 × 3 layout and paginates nine cards at a time.
+
+## TCGdex data flow
+
+The `services/tcgdex.js` module is the boundary between the UI and the TCGdex REST API:
+
+1. Explore asks the service for sets using the selected game and language.
+2. Selecting a set fetches its card summaries. Each visible card's full record is fetched as needed to discover available print variants.
+3. `getTCGdexVariantOptions` turns TCGdex's variant metadata into displayable choices. `createTCGdexCard` maps a TCGdex record into the smaller card shape used by the app; each variant receives a distinct ID.
+4. Search and card details use the same service for card lookup, prices, artwork URLs, and card facts.
+5. Page components call library callbacks to add or remove normalized cards. API errors are displayed in the relevant page or dialog.
+
+Requests use browser `fetch` and `AbortController` so that changing pages, sets, or languages can cancel requests that are no longer relevant. No API key or backend proxy is required.
+
+## Adding a feature
+
+- Put a new page under `src/components/<feature>/` and keep its CSS Module beside it.
+- Put shared card display behavior under `src/components/cards/`.
+- Keep collection/watchlist/binder mutations in `useCardLibrary`, not duplicated across page components.
+- Add or update TCGdex mapping in `src/services/tcgdex.js` so UI components receive a consistent card shape.
+- Use `ARCHITECTURE.md` and the feature README description as the quick orientation when moving between responsibilities.
+
+## Local checks
+
+```bash
+npm run build
+```

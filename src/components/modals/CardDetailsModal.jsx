@@ -6,6 +6,10 @@ import {
 } from "../../services/tcgdex";
 import artStyles from "../cards/CardArt.module.css";
 import VariantArtwork from "../cards/VariantArtwork";
+import BinderAssignmentsPanel from "./card-details/BinderAssignmentsPanel";
+import CardFactsPanel from "./card-details/CardFactsPanel";
+import CardPricePanel from "./card-details/CardPricePanel";
+import CardVariantsPanel from "./card-details/CardVariantsPanel";
 import modalStyles from "./Modal.module.css";
 import styles from "./CardDetailsModal.module.css";
 import ui from "../../styles/ui.module.css";
@@ -16,29 +20,6 @@ const tabs = [
 	{ id: "variants", label: "Variants" },
 	{ id: "binders", label: "Binders" },
 ];
-
-function getTCGplayerPrices(pricing) {
-	return Object.entries(pricing?.tcgplayer || {})
-		.filter(([, value]) => value && typeof value === "object")
-		.map(([type, value]) => ({ type, ...value }));
-}
-
-function formatPrice(value, currency) {
-	if (value == null || !Number.isFinite(Number(value))) return "—";
-	return new Intl.NumberFormat(undefined, {
-		style: "currency",
-		currency,
-		maximumFractionDigits: 2,
-	}).format(Number(value));
-}
-
-function formatUpdated(value) {
-	if (!value) return "";
-	const date = new Date(value);
-	return Number.isNaN(date.getTime())
-		? ""
-		: `Updated ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(date)}`;
-}
 
 function getFoilType(variant) {
 	const type = (variant?.type || "").toLowerCase();
@@ -70,6 +51,15 @@ export default function CardDetailsModal({
 	const [binderName, setBinderName] = useState("");
 	const [actionMessage, setActionMessage] = useState("");
 	const [tilt, setTilt] = useState({ x: 0, y: 0, shineX: 50, shineY: 50 });
+
+	useEffect(() => {
+		const previousOverflow = document.body.style.overflow;
+		document.body.style.overflow = "hidden";
+
+		return () => {
+			document.body.style.overflow = previousOverflow;
+		};
+	}, []);
 
 	useEffect(() => {
 		setActiveTab("price");
@@ -115,21 +105,8 @@ export default function CardDetailsModal({
 		setBinderName("");
 	}, [card.id, assignedBinderIds.join(","), defaultBinderId]);
 
-	const pricing = card.variant
-		? card.pricing || null
-		: card.pricing || cardDetails?.pricing || null;
-	const tcgplayerPrices = getTCGplayerPrices(pricing);
-	const cardmarket = pricing?.cardmarket;
-	const cardmarketCurrency = cardmarket?.unit || "EUR";
-	const cardmarketHistory = [
-		{ label: "1 day average", value: cardmarket?.avg1 },
-		{ label: "7 day average", value: cardmarket?.avg7 },
-		{ label: "30 day average", value: cardmarket?.avg30 },
-	].filter((point) => point.value != null && Number.isFinite(Number(point.value)));
-	const maxHistoryPrice = Math.max(
-		1,
-		...cardmarketHistory.map((point) => Number(point.value)),
-	);
+	const pricing =
+		card.pricing || (card.variant ? null : cardDetails?.pricing || null);
 	const variantOptions = useMemo(
 		() =>
 			cardDetails
@@ -188,8 +165,6 @@ export default function CardDetailsModal({
 		onAddToCollection(cardToAdd, selectedBinderIds);
 		setActionMessage(`${cardToAdd.name} added to your collection.`);
 	};
-
-	const cardmarketPrice = cardmarket?.trend ?? cardmarket?.avg;
 
 	return (
 		<div
@@ -321,344 +296,41 @@ export default function CardDetailsModal({
 							id={`card-panel-${activeTab}`}
 							aria-labelledby={`card-tab-${activeTab}`}>
 							{activeTab === "price" && (
-								<div className={styles.pricePanel}>
-									<div className={styles.priceProviders}>
-										<section className={styles.providerCard}>
-											<div className={styles.providerHeading}>
-												<span>TCGPLAYER</span>
-												<span>USD</span>
-											</div>
-											{tcgplayerPrices.length > 0 ? (
-												tcgplayerPrices.map((price) => (
-													<div className={styles.providerPrice} key={price.type}>
-														<strong>
-															{formatPrice(
-																price.marketPrice ?? price.midPrice,
-																"USD",
-															)}
-														</strong>
-														<span>
-															{price.type.replace(/([A-Z])/g, " $1")} market
-														</span>
-														<div>
-															<span>
-																Low {formatPrice(price.lowPrice, "USD")}
-															</span>
-															<span>
-																High {formatPrice(price.highPrice, "USD")}
-															</span>
-														</div>
-													</div>
-												))
-											) : (
-												<p className={styles.unavailable}>
-													No TCGplayer price for this print.
-												</p>
-											)}
-											{formatUpdated(pricing?.tcgplayer?.updated) && (
-												<small>{formatUpdated(pricing.tcgplayer.updated)}</small>
-											)}
-										</section>
-
-										<section className={styles.providerCard}>
-											<div className={styles.providerHeading}>
-												<span>CARDMARKET</span>
-												<span>{cardmarketCurrency}</span>
-											</div>
-											{cardmarket ? (
-												<>
-													<div className={styles.providerPrice}>
-														<strong>
-															{formatPrice(cardmarketPrice, cardmarketCurrency)}
-														</strong>
-														<span>Trend price</span>
-														<div>
-															<span>
-																Average {formatPrice(cardmarket.avg, cardmarketCurrency)}
-															</span>
-															<span>
-																Low {formatPrice(cardmarket.low, cardmarketCurrency)}
-															</span>
-														</div>
-													</div>
-													{formatUpdated(cardmarket.updated) && (
-														<small>{formatUpdated(cardmarket.updated)}</small>
-													)}
-												</>
-											) : (
-												<p className={styles.unavailable}>
-													No Cardmarket price for this print.
-												</p>
-											)}
-										</section>
-										{!tcgplayerPrices.length &&
-											!cardmarket &&
-											card.price != null && (
-												<section className={styles.providerCard}>
-													<div className={styles.providerHeading}>
-														<span>COLLECTION ESTIMATE</span>
-														<span>{card.priceCurrency || "USD"}</span>
-													</div>
-													<div className={styles.providerPrice}>
-														<strong>
-															{formatPrice(
-																card.price,
-																card.priceCurrency || "USD",
-															)}
-														</strong>
-														<span>Saved estimate</span>
-													</div>
-												</section>
-											)}
-									</div>
-
-									<section className={styles.history}>
-										<div className={styles.sectionHeading}>
-											<div>
-												<span>PRICE HISTORY</span>
-												<p>Cardmarket rolling averages</p>
-											</div>
-											<span>{cardmarketCurrency}</span>
-										</div>
-										{cardmarketHistory.length > 0 ? (
-											<div className={styles.historyChart}>
-												{cardmarketHistory.map((point) => (
-													<div className={styles.historyRow} key={point.label}>
-														<span>{point.label}</span>
-														<div className={styles.historyTrack}>
-															<span
-																style={{
-																	width: `${Math.max(4, (Number(point.value) / maxHistoryPrice) * 100)}%`,
-																}}
-															/>
-														</div>
-														<strong>
-															{formatPrice(point.value, cardmarketCurrency)}
-														</strong>
-													</div>
-												))}
-											</div>
-										) : (
-											<p className={styles.unavailable}>
-												TCGdex doesn’t provide historical averages for this print.
-											</p>
-										)}
-										<p className={styles.historyNote}>
-											TCGdex provides rolling averages, not a daily price series.
-										</p>
-									</section>
-									{!tcgplayerPrices.length &&
-										!cardmarket &&
-										card.price == null && (
-										<p className={styles.unavailable}>
-											No market pricing is available for this card.
-										</p>
-										)}
-								</div>
+								<CardPricePanel card={card} pricing={pricing} />
 							)}
 
 							{activeTab === "details" && (
-								<div className={styles.detailsPanel}>
-									{detailsStatus === "loading" && (
-										<p className={styles.unavailable}>Loading TCGdex details…</p>
-									)}
-									{detailsError && (
-										<p className={styles.unavailable} role="alert">
-											{detailsError}
-										</p>
-									)}
-									<dl className={styles.detailFacts}>
-										<div><dt>Set</dt><dd>{card.set}</dd></div>
-										<div><dt>Card number</dt><dd>{card.number}</dd></div>
-										<div><dt>Rarity</dt><dd>{card.rarity}</dd></div>
-										{cardDetails?.hp && (
-											<div><dt>HP</dt><dd>{cardDetails.hp}</dd></div>
-										)}
-										{cardDetails?.types?.length > 0 && (
-											<div><dt>Type</dt><dd>{cardDetails.types.join(", ")}</dd></div>
-										)}
-										{cardDetails?.stage && (
-											<div><dt>Stage</dt><dd>{cardDetails.stage}</dd></div>
-										)}
-										{cardDetails?.illustrator && (
-											<div><dt>Illustrator</dt><dd>{cardDetails.illustrator}</dd></div>
-										)}
-										{cardDetails?.retreat != null && (
-											<div>
-												<dt>Retreat cost</dt>
-												<dd>{cardDetails.retreat}</dd>
-											</div>
-										)}
-										{cardDetails?.weaknesses?.length > 0 && (
-											<div>
-												<dt>Weaknesses</dt>
-												<dd>
-													{cardDetails.weaknesses
-														.map(({ type, value }) => `${type} ${value || ""}`.trim())
-														.join(", ")}
-												</dd>
-											</div>
-										)}
-										{cardDetails?.resistances?.length > 0 && (
-											<div>
-												<dt>Resistances</dt>
-												<dd>
-													{cardDetails.resistances
-														.map(({ type, value }) => `${type} ${value || ""}`.trim())
-														.join(", ")}
-												</dd>
-											</div>
-										)}
-									</dl>
-									{cardDetails?.description && (
-										<p className={styles.description}>{cardDetails.description}</p>
-									)}
-									{cardDetails?.attacks?.length > 0 && (
-										<section className={styles.attackList}>
-											<h3>Attacks</h3>
-											{cardDetails.attacks.map((attack, index) => (
-												<div key={`${attack.name}-${index}`}>
-													<strong>{attack.name}</strong>
-													<span>{attack.damage || "—"}</span>
-													{attack.effect && <p>{attack.effect}</p>}
-												</div>
-											))}
-										</section>
-									)}
-									{cardDetails?.abilities?.length > 0 && (
-										<section className={styles.attackList}>
-											<h3>Abilities</h3>
-											{cardDetails.abilities.map((ability, index) => (
-												<div key={`${ability.name}-${index}`}>
-													<strong>{ability.name}</strong>
-													<span>{ability.type}</span>
-													{ability.effect && <p>{ability.effect}</p>}
-												</div>
-											))}
-										</section>
-									)}
-								</div>
+								<CardFactsPanel
+									card={card}
+									cardDetails={cardDetails}
+									detailsStatus={detailsStatus}
+									detailsError={detailsError}
+								/>
 							)}
 
 							{activeTab === "variants" && (
-								<section className={styles.variantList}>
-									<div className={styles.sectionHeading}>
-										<div>
-											<span>OTHER VERSIONS</span>
-											<p>Each print is a separate collection card.</p>
-										</div>
-									</div>
-									{detailsStatus === "loading" && (
-										<p className={styles.unavailable}>Loading print variants…</p>
-									)}
-									{detailsError && (
-										<p className={styles.unavailable} role="alert">
-											{detailsError}
-										</p>
-									)}
-									{!card.tcgdexId && (
-										<div className={styles.noVariants}>
-											<p>This card isn’t linked to a TCGdex print record.</p>
-											<button onClick={onViewExplore}>Browse TCGdex Explore</button>
-										</div>
-									)}
-									{card.tcgdexId &&
-										detailsStatus === "ready" &&
-										(variantOptions.length > 0 ? (
-											variantOptions
-												.filter(({ card: printCard }) => printCard.id !== card.id)
-												.map(({ variant, card: printCard }) => {
-													const isAdded = collectionCardIds.includes(printCard.id);
-													return (
-														<div className={styles.variantRow} key={printCard.id}>
-															<VariantArtwork
-																src={printCard.image}
-																variant={printCard.variant}
-																className={styles.variantThumbnail}
-															/>
-															<div>
-																<strong>{variant.label}</strong>
-																<span>
-																	{printCard.price == null
-																		? "Price unavailable"
-																		: formatPrice(
-																				printCard.price,
-																				printCard.priceCurrency || "USD",
-																			)}
-																</span>
-															</div>
-															<button
-																disabled={isAdded}
-																onClick={() => addCard(printCard)}>
-																{isAdded ? "In collection" : "＋ Add"}
-															</button>
-														</div>
-													);
-												})
-										) : (
-											<p className={styles.unavailable}>
-												No additional print variants are listed.
-											</p>
-										))}
-								</section>
+								<CardVariantsPanel
+									card={card}
+									variantOptions={variantOptions}
+									collectionCardIds={collectionCardIds}
+									detailsStatus={detailsStatus}
+									detailsError={detailsError}
+									onViewExplore={onViewExplore}
+									onAddCard={addCard}
+								/>
 							)}
 
 							{activeTab === "binders" && (
-								<div className={styles.printsPanel}>
-									<section className={styles.binderAssignments}>
-										<div className={styles.sectionHeading}>
-											<div>
-												<span>YOUR BINDERS</span>
-												<p>
-													{isInCollection
-														? "Choose every binder holding this card."
-														: "Choose where this card should be filed."}
-												</p>
-											</div>
-										</div>
-										<div className={styles.binderChoices}>
-											{binders.map((binder) => (
-												<label key={binder.id}>
-													<input
-														type="checkbox"
-														checked={selectedBinderIds.includes(binder.id)}
-														onChange={() => toggleBinder(binder.id)}
-													/>
-													<span>{binder.name}</span>
-													<small>
-														{binder.cardIds.length}{" "}
-														{binder.cardIds.length === 1 ? "card" : "cards"}
-													</small>
-												</label>
-											))}
-										</div>
-										<form
-											className={styles.createBinder}
-											onSubmit={createAndSelectBinder}>
-											<input
-												value={binderName}
-												onChange={(event) => setBinderName(event.target.value)}
-												placeholder="Create a binder…"
-												maxLength={32}
-												aria-label="New binder name"
-											/>
-											<button type="submit" disabled={!binderName.trim()}>
-												Create
-											</button>
-										</form>
-										{isInCollection ? (
-											<button
-												className={styles.saveAssignments}
-												onClick={saveBinderAssignments}>
-												Save binder assignments
-											</button>
-										) : (
-											<p className={styles.historyNote}>
-												Add this card to apply the selected binders.
-											</p>
-										)}
-									</section>
-								</div>
+								<BinderAssignmentsPanel
+									binders={binders}
+									isInCollection={isInCollection}
+									selectedBinderIds={selectedBinderIds}
+									onToggleBinder={toggleBinder}
+									binderName={binderName}
+									onBinderNameChange={setBinderName}
+									onCreateBinder={createAndSelectBinder}
+									onSaveAssignments={saveBinderAssignments}
+								/>
 							)}
 						</div>
 

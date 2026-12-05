@@ -1,16 +1,33 @@
 # TCG Binder
 
-A lightweight React trading card collection binder. Search your collection, organize cards across named binders, arrange them in a paginated 9-pocket layout, and keep a separate watchlist. Collection, Watchlist, and Explore grids support adjustable columns and sorting; the Binder keeps its fixed 9-pocket layout. Open any card for a tiltable 3D preview with a moving holo sheen, TCGplayer and Cardmarket pricing, available Cardmarket rolling averages, and card details. A dedicated Variants tab lists other prints and lets you add them directly to your collection. Explore Pokémon TCG and Pokémon TCG Pocket sets in multiple languages, select available print variants as individual cards, and add multiple cards to your collection or watchlist at once.
+A React app for collecting Pokémon trading cards. Browse Pokémon TCG and Pokémon TCG Pocket sets, add individual print variants to your collection or watchlist, and organize collection cards into named binders.
 
-Card details, prices, and images come from the [TCGdex REST API](https://tcgdex.dev/rest/cards). Price history is shown as TCGdex's available 1-, 7-, and 30-day Cardmarket averages; TCGdex does not provide a complete daily price series.
+## What you can do
 
-TCGdex requests are made directly from the browser against `https://api.tcgdex.net/v2`; no API key is required. Imported card data is held in the page state and is not persisted between reloads.
+- **Collection:** search, sort, and resize the card grid. The default grid has five columns.
+- **Binder:** organize cards into named binders and browse them in a fixed, paginated 3 × 3 pocket layout.
+- **Watchlist:** save cards to revisit later, with its own search, sort, and grid controls.
+- **Explore:** browse sets and languages, inspect print variants, and add multiple selections at once.
+- **Card details:** preview artwork with a pointer-controlled tilt and holo effect, view market prices and available rolling averages, inspect card details, manage binder assignments, and add other print variants.
+
+Card data, images, and price information come from the [TCGdex REST API](https://tcgdex.dev/rest/cards). The displayed price history uses the 1-, 7-, and 30-day Cardmarket averages TCGdex supplies; it is not a daily price series.
+
+Requests go directly from the browser to `https://api.tcgdex.net/v2` and do not require an API key. Library state is held in memory and resets when the page reloads.
 
 ## Run locally
+
+Requires Node.js and npm.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Create a production build with `npm run build`.
+Create and preview a production build with:
+
+```bash
+npm run build
+npm run preview
+```
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the source layout and how card data moves through the app.

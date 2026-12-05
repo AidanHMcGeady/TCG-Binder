@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import Components from "./components";
-import { starterCards } from "./data/starterCards";
 import { sortCards } from "./components/cards/cardGridUtils";
+import useCardLibrary from "./hooks/useCardLibrary";
 import styles from "./App.module.css";
 
 const {
@@ -14,31 +14,35 @@ const {
 	WatchlistPage,
 } = Components;
 
+const pageTitles = {
+	collection: "Collection",
+	binder: "Binder",
+	watchlist: "Watchlist",
+	explore: "Explore",
+};
+
 export default function App() {
-	const [cards, setCards] = useState(starterCards);
-	const [watchlist, setWatchlist] = useState([]);
-	const [binders, setBinders] = useState(() => [
-		{
-			id: "main",
-			name: "Main Binder",
-			cardIds: starterCards.map((card) => card.id),
-		},
-	]);
-	const [activeBinderId, setActiveBinderId] = useState("main");
+	const {
+		activeBinderId,
+		addCards,
+		addToCollection,
+		addToWatchlist,
+		assignCardToBinders,
+		binderCards,
+		binders,
+		cards,
+		createBinder,
+		removeFromCollection,
+		removeFromWatchlist,
+		setActiveBinderId,
+		watchlist,
+	} = useCardLibrary();
 	const [page, setPage] = useState("collection");
 	const [collectionSort, setCollectionSort] = useState("number-asc");
-	const [gridColumns, setGridColumns] = useState("3");
+	const [gridColumns, setGridColumns] = useState("5");
 	const [search, setSearch] = useState("");
 	const [searchTarget, setSearchTarget] = useState(null);
 	const [selectedCard, setSelectedCard] = useState(null);
-
-	const pageTitles = {
-		collection: "Collection",
-		binder: "Binder",
-		watchlist: "Watchlist",
-		explore: "Explore",
-	};
-
 	const visibleCards = useMemo(() => {
 		const query = search.trim().toLowerCase();
 		const matchingCards = cards.filter(
@@ -48,94 +52,38 @@ export default function App() {
 		);
 		return sortCards(matchingCards, collectionSort);
 	}, [cards, collectionSort, search]);
-	const activeBinder = binders.find((binder) => binder.id === activeBinderId);
-	const binderCards = useMemo(() => {
-		const binderCardIds = new Set(activeBinder?.cardIds || []);
-		return cards.filter((card) => binderCardIds.has(card.id));
-	}, [cards, activeBinder]);
-
-	const addCards = (target, newCards) => {
-		const addUnique = (current) => {
-			const currentIds = new Set(current.map((card) => card.id));
-			return [
-				...newCards.filter((card) => !currentIds.has(card.id)),
-				...current,
-			];
-		};
-		if (target === "collection") {
-			setCards(addUnique);
-			const cardIds = newCards.map((card) => card.id);
-			setBinders((current) =>
-				current.map((binder, index) =>
-					index === 0
-						? {
-								...binder,
-								cardIds: [...new Set([...binder.cardIds, ...cardIds])],
-							}
-						: binder,
-				),
-			);
-		} else {
-			setWatchlist(addUnique);
-		}
-	};
-
-	const addToCollection = (card, binderIds) => {
-		const targetBinderIds =
-			binderIds?.length > 0 ? binderIds : [binders[0]?.id].filter(Boolean);
-		setCards((current) =>
-			current.some((existing) => existing.id === card.id)
-				? current
-				: [card, ...current],
-		);
-		setBinders((current) =>
-			current.map((binder) =>
-				targetBinderIds.includes(binder.id)
-					? {
-							...binder,
-							cardIds: [...new Set([...binder.cardIds, card.id])],
-						}
-					: binder,
-			),
-		);
-	};
-
-	const createBinder = (name) => {
-		const binder = {
-			id: `binder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-			name,
-			cardIds: [],
-		};
-		setBinders((current) => [...current, binder]);
-		return binder;
-	};
-
-	const assignCardToBinders = (cardId, binderIds) => {
-		const selectedBinderIds = new Set(binderIds);
-		setBinders((current) =>
-			current.map((binder) => {
-				const cardIds = new Set(binder.cardIds.filter((id) => id !== cardId));
-				if (selectedBinderIds.has(binder.id)) cardIds.add(cardId);
-				return { ...binder, cardIds: [...cardIds] };
-			}),
-		);
-	};
-
-	const removeFromCollection = (cardId) => {
-		setCards((current) => current.filter((card) => card.id !== cardId));
-		setBinders((current) =>
-			current.map((binder) => ({
-				...binder,
-				cardIds: binder.cardIds.filter((id) => id !== cardId),
-			})),
-		);
-	};
-
 	const assignedBinderIds = selectedCard
 		? binders
 				.filter((binder) => binder.cardIds.includes(selectedCard.id))
 				.map((binder) => binder.id)
 		: [];
+	const collectionCardIds = cards.map((card) => card.id);
+	const isSelectedCardInCollection = selectedCard
+		? cards.some((card) => card.id === selectedCard.id)
+		: false;
+	const isSelectedCardInWatchlist = selectedCard
+		? watchlist.some((card) => card.id === selectedCard.id)
+		: false;
+
+	const openCardSearch = (target) => setSearchTarget(target);
+	const closeCardSearch = () => setSearchTarget(null);
+	const closeCardDetails = () => setSelectedCard(null);
+	const createAndActivateBinder = (name) => {
+		const binder = createBinder(name);
+		setActiveBinderId(binder.id);
+		return binder;
+	};
+	const addSearchResult = (card) => {
+		if (searchTarget === "collection") {
+			addToCollection(card, page === "binder" ? [activeBinderId] : undefined);
+			return;
+		}
+		addToWatchlist(card);
+	};
+	const showPageFromCardDetails = (nextPage) => {
+		setPage(nextPage);
+		closeCardDetails();
+	};
 
 	return (
 		<div className={styles.appShell}>
@@ -170,7 +118,7 @@ export default function App() {
 						sortBy={collectionSort}
 						onSortChange={setCollectionSort}
 						onClearSearch={() => setSearch("")}
-						onAddCard={() => setSearchTarget("collection")}
+						onAddCard={() => openCardSearch("collection")}
 						onSelectCard={setSelectedCard}
 					/>
 				)}
@@ -180,12 +128,8 @@ export default function App() {
 						binders={binders}
 						activeBinderId={activeBinderId}
 						onBinderChange={setActiveBinderId}
-						onCreateBinder={(name) => {
-							const binder = createBinder(name);
-							setActiveBinderId(binder.id);
-							return binder;
-						}}
-						onAddCard={() => setSearchTarget("collection")}
+						onCreateBinder={createAndActivateBinder}
+						onAddCard={() => openCardSearch("collection")}
 						onSelectCard={setSelectedCard}
 					/>
 				)}
@@ -194,12 +138,8 @@ export default function App() {
 						cards={watchlist}
 						columns={gridColumns}
 						onColumnsChange={setGridColumns}
-						onAddCard={() => setSearchTarget("watchlist")}
-						onRemoveCard={(id) =>
-							setWatchlist((current) =>
-								current.filter((card) => card.id !== id),
-							)
-						}
+						onAddCard={() => openCardSearch("watchlist")}
+						onRemoveCard={removeFromWatchlist}
 						onSelectCard={setSelectedCard}
 					/>
 				)}
@@ -218,17 +158,8 @@ export default function App() {
 				<TCGdexSearchModal
 					cards={searchTarget === "collection" ? cards : watchlist}
 					target={searchTarget}
-					onAddCard={(card) => {
-						if (searchTarget === "collection") {
-							addToCollection(
-								card,
-								page === "binder" ? [activeBinderId] : undefined,
-							);
-						} else {
-							setWatchlist((current) => [card, ...current]);
-						}
-					}}
-					onClose={() => setSearchTarget(null)}
+					onAddCard={addSearchResult}
+					onClose={closeCardSearch}
 				/>
 			)}
 			{selectedCard && (
@@ -237,27 +168,17 @@ export default function App() {
 					binders={binders}
 					assignedBinderIds={assignedBinderIds}
 					defaultBinderId={binders[0]?.id}
-					isInCollection={cards.some((card) => card.id === selectedCard.id)}
-					isInWatchlist={watchlist.some((card) => card.id === selectedCard.id)}
-					collectionCardIds={cards.map((card) => card.id)}
+					isInCollection={isSelectedCardInCollection}
+					isInWatchlist={isSelectedCardInWatchlist}
+					collectionCardIds={collectionCardIds}
 					onAddToCollection={addToCollection}
 					onAssignToBinders={assignCardToBinders}
 					onCreateBinder={createBinder}
 					onRemoveFromCollection={removeFromCollection}
-					onRemoveFromWatchlist={(cardId) =>
-						setWatchlist((current) =>
-							current.filter((card) => card.id !== cardId),
-						)
-					}
-					onViewCollection={() => {
-						setPage("collection");
-						setSelectedCard(null);
-					}}
-					onViewExplore={() => {
-						setPage("explore");
-						setSelectedCard(null);
-					}}
-					onClose={() => setSelectedCard(null)}
+					onRemoveFromWatchlist={removeFromWatchlist}
+					onViewCollection={() => showPageFromCardDetails("collection")}
+					onViewExplore={() => showPageFromCardDetails("explore")}
+					onClose={closeCardDetails}
 				/>
 			)}
 		</div>

@@ -27,6 +27,23 @@ export function sortCards(cards, sortBy) {
 			first.number ?? first.localId ?? "",
 			second.number ?? second.localId ?? "",
 		);
+	const compareByPrice = (first, second, descending = false) => {
+		if (first.price == null) {
+			return second.price == null ? compareByName(first, second) : 1;
+		}
+		if (second.price == null) return -1;
+
+		const currencyOrder = collator.compare(
+			first.priceCurrency || "USD",
+			second.priceCurrency || "USD",
+		);
+		if (currencyOrder) return currencyOrder;
+
+		const priceOrder = Number(first.price) - Number(second.price);
+		return (
+			(descending ? -priceOrder : priceOrder) || compareByName(first, second)
+		);
+	};
 
 	sortedCards.sort((first, second) => {
 		switch (sortBy) {
@@ -46,17 +63,8 @@ export function sortCards(cards, sortBy) {
 					compareByName(first, second)
 				);
 			case "price-asc":
-			case "price-desc": {
-				if (first.price == null) return second.price == null ? compareByName(first, second) : 1;
-				if (second.price == null) return -1;
-				const currencyOrder = collator.compare(
-					first.priceCurrency || "USD",
-					second.priceCurrency || "USD",
-				);
-				if (currencyOrder) return currencyOrder;
-				const priceOrder = Number(first.price) - Number(second.price);
-				return (sortBy === "price-desc" ? -priceOrder : priceOrder) || compareByName(first, second);
-			}
+			case "price-desc":
+				return compareByPrice(first, second, sortBy === "price-desc");
 			default:
 				return compareByName(first, second);
 		}
