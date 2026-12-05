@@ -1,7 +1,7 @@
 import React from "react";
-import Card from "./Card";
+import Card from "../cards/Card";
 import styles from "./WatchlistPage.module.css";
-import ui from "../styles/ui.module.css";
+import ui from "../../styles/ui.module.css";
 
 export default function WatchlistPage({
 	cards,

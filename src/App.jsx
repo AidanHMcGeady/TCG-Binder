@@ -1,13 +1,17 @@
 import React, { useMemo, useState } from "react";
-import CardDetailsModal from "./components/CardDetailsModal";
-import BinderPage from "./components/BinderPage";
-import CollectionPage from "./components/CollectionPage";
-import ExplorePage from "./components/ExplorePage";
-import Sidebar from "./components/Sidebar";
-import TCGdexSearchModal from "./components/TCGdexSearchModal";
-import WatchlistPage from "./components/WatchlistPage";
+import Components from "./components";
 import { starterCards } from "./data/starterCards";
 import styles from "./App.module.css";
+
+const {
+	BinderPage,
+	CardDetailsModal,
+	CollectionPage,
+	ExplorePage,
+	Sidebar,
+	TCGdexSearchModal,
+	WatchlistPage,
+} = Components;
 
 export default function App() {
 	const [cards, setCards] = useState(starterCards);

@@ -3,10 +3,10 @@ import {
 	fetchTCGdexSetCards,
 	fetchTCGdexSets,
 	getTCGdexCard,
-} from "../services/tcgdex";
-import { tcgdexLanguages } from "../data/tcgdexLanguages";
+} from "../../services/tcgdex";
+import { tcgdexLanguages } from "../../data/tcgdexLanguages";
 import styles from "./ExplorePage.module.css";
-import ui from "../styles/ui.module.css";
+import ui from "../../styles/ui.module.css";
 
 const pageSize = 24;
 const games = [

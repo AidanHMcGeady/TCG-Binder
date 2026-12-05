@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from "react";
-import { getTCGdexCard, searchTCGdexCards } from "../services/tcgdex";
+import { getTCGdexCard, searchTCGdexCards } from "../../services/tcgdex";
 import modalStyles from "./Modal.module.css";
 import styles from "./TCGdexSearchModal.module.css";
-import ui from "../styles/ui.module.css";
+import ui from "../../styles/ui.module.css";
 
 export default function TCGdexSearchModal({
 	cards,

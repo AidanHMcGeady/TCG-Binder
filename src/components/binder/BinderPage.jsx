@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
-import Card from "./Card";
+import Card from "../cards/Card";
 import styles from "./BinderPage.module.css";
-import ui from "../styles/ui.module.css";
+import ui from "../../styles/ui.module.css";
 
 const cardsPerPage = 9;
 

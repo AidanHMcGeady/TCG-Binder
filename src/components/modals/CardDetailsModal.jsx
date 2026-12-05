@@ -1,8 +1,8 @@
 import React from "react";
-import artStyles from "./CardArt.module.css";
+import artStyles from "../cards/CardArt.module.css";
 import modalStyles from "./Modal.module.css";
 import styles from "./CardDetailsModal.module.css";
-import ui from "../styles/ui.module.css";
+import ui from "../../styles/ui.module.css";
 
 export default function CardDetailsModal({ card, onClose }) {
 	return (
